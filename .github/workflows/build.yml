@@ -41,9 +41,9 @@ jobs:
           size=$(stat -c %s installers/*.exe)
           echo "Windows installer: $size bytes" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$size" -le 20000000
-      - uses: actions/upload-artifact@v5
-        with: { name: "installers-${{ matrix.name }}", path: installers, if-no-files-found: error }
       - name: Install and try the Windows app (N1, N3, N4)
         if: matrix.name == 'Windows'
         shell: bash
         run: node scripts/smoke-windows.mjs installers/*.exe
+      - uses: actions/upload-artifact@v6
+        with: { name: "installers-${{ matrix.name }}", path: installers, if-no-files-found: error }

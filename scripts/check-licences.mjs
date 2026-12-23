@@ -7,7 +7,7 @@ const PERMISSIVE = new Set([
   '0BSD', 'Zlib', 'BSL-1.0', 'Unlicense', 'CC0-1.0', 'Unicode-3.0', 'BlueOak-1.0.0',
 ]);
 // File-level copyleft, used unmodified. Decision 15 in docs/DECISIONS.md.
-const EXCEPTIONS = new Set(['cssparser', 'cssparser-macros', 'dtoa-short', 'option-ext', 'selectors', 'lightningcss']);
+const MPL_EXCEPTIONS = new Set(['cssparser', 'cssparser-macros', 'dtoa-short', 'option-ext', 'selectors', 'lightningcss']);
 
 /** Reads simple SPDX expressions: "A OR B", "(A OR B) AND C", and the old "A/B". */
 function permissive(expression) {
@@ -46,7 +46,7 @@ const cargo = JSON.parse(
 
 const all = [...npm, ...cargo];
 const bad = all.filter((p) => !permissive(p.licence ?? ''));
-const known = (p) => EXCEPTIONS.has(p.name.replace(/-(android|darwin|freebsd|linux|win32).*/, ''));
+const known = (p) => p.licence === 'MPL-2.0' && MPL_EXCEPTIONS.has(p.name.replace(/-(android|darwin|freebsd|linux|win32).*/, ''));
 for (const p of bad) console.log(`${known(p) ? 'exception' : 'NOT ALLOWED'}: ${p.name} (${p.licence})`);
 console.log(`${npm.length} npm and ${cargo.length} Rust packages checked.`);
 process.exitCode = bad.every(known) ? 0 : 1;

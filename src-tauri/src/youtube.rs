@@ -23,6 +23,10 @@ pub fn is_allowed(url: &Url) -> bool {
         && url.password().is_none()
 }
 
+fn may_follow(redirects_so_far: usize, target: &Url) -> bool {
+    redirects_so_far <= 5 && is_allowed(target)
+}
+
 /// True only for `https://www.youtube.com/watch?v=<11-character id>`.
 pub fn is_video_url(url: &str) -> bool {
     url.strip_prefix("https://www.youtube.com/watch?v=")
@@ -39,12 +43,10 @@ pub fn client() -> reqwest::Result<Client> {
         .user_agent("Mozilla/5.0 (compatible; YouTubeSorter/1.0)")
         .timeout(TIMEOUT)
         .redirect(redirect::Policy::custom(|attempt| {
-            if attempt.previous().len() > 5 {
-                attempt.error("too many redirects")
-            } else if is_allowed(attempt.url()) {
+            if may_follow(attempt.previous().len(), attempt.url()) {
                 attempt.follow()
             } else {
-                attempt.error("redirect to another site")
+                attempt.error("too many redirects, or one to another site")
             }
         }))
         .build()
@@ -99,6 +101,15 @@ mod tests {
         ] {
             assert!(!allowed(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn n5_redirects_stay_on_youtube_and_end() {
+        let handle = Url::parse("https://www.youtube.com/@study").unwrap();
+        let consent = Url::parse("https://consent.youtube.com/m").unwrap();
+        assert!(may_follow(1, &handle));
+        assert!(!may_follow(1, &consent));
+        assert!(!may_follow(6, &handle));
     }
 
     #[test]

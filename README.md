@@ -19,8 +19,8 @@ A small desktop app that sorts your YouTube channels into your own categories an
 
 ### Windows 10 or 11
 
-1. Open the [latest release](../../releases/latest) and download the file that ends in `-setup.exe`.
-2. Open it. Windows may show a blue box saying **"Windows protected your PC"**. This is because the app has no paid signature, not because something was found in it. Choose **More info**, then **Run anyway**.
+1. Open the [latest release](../../releases/latest) and download the file that ends in `-setup.exe`. If the browser says the file isn't commonly downloaded, choose **Keep** (in Edge: the **…** next to the file, **Keep**, then **Keep anyway**).
+2. Open the file. Windows may show a blue box saying **"Windows protected your PC"**. This is because the app has no paid signature, not because something was found in it. Choose **More info**, then **Run anyway**.
 3. Follow the installer. It needs no administrator password.
 4. Open **YouTube Sorter** from the Start menu.
 
@@ -75,7 +75,9 @@ Everything stays on your computer, in two files: `data.json` (channels, categori
 | macOS | `~/Library/Application Support/io.github.youtube-sorter` |
 | Linux | `~/.local/share/io.github.youtube-sorter` |
 
-**Back up:** open **Settings** and choose **Export backup**. To restore, or to move to another computer, choose **Import backup** there. You can also copy `data.json` while the app is closed.
+**Back up:** open **Settings** and choose **Export backup**. To restore, or to move to another computer, choose **Import backup** there. You can also copy `data.json` while the app is closed; to restore that copy, close the app and put the file back in the same folder.
+
+On Windows, the web view that draws the app keeps its own cache in `%LOCALAPPDATA%\io.github.youtube-sorter`. It holds nothing you need to back up.
 
 If a file is ever damaged, the app keeps it as `data.bad-<number>.json` in the same folder, starts empty and tells you.
 

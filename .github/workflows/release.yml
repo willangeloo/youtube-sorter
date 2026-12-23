@@ -16,14 +16,13 @@ jobs:
       - name: The tag matches the version in package.json
         run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
 
-  build:
+  # All tests, the installers, the size limit and the Windows smoke test.
+  ci:
     needs: check
-    uses: ./.github/workflows/build.yml
+    uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: build
-    # The Windows installer is required; the others are a bonus.
-    if: ${{ !cancelled() && needs.check.result == 'success' }}
+    needs: ci
     runs-on: ubuntu-24.04
     permissions:
       contents: write

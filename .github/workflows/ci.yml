@@ -4,6 +4,8 @@ on:
   push:
     branches: ["**"]
   pull_request:
+  # The release runs everything here before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
@@ -30,7 +32,7 @@ jobs:
             const t = require("./coverage/coverage-summary.json").total;
             console.log("## Coverage of src/core\n\n| Lines | Branches | Functions |\n|---:|---:|---:|\n| " + [t.lines, t.branches, t.functions].map((x) => x.pct + " %").join(" | ") + " |");
           ' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with: { name: coverage, path: coverage }
       - name: Interface tests (the runner's own Chrome)
         run: npm run e2e

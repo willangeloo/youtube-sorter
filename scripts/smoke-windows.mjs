@@ -54,8 +54,16 @@ writeFileSync(
 async function launch() {
   const start = Date.now();
   const child = spawn(app, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' } });
+  child.on('exit', (code) => console.log(`app process ended: ${code}`));
   for (;;) {
-    if (Date.now() - start > 60_000) throw new Error('the app did not show its window in 60 s');
+    if (Date.now() - start > 40_000) {
+      console.log(execFileSync('powershell', ['-NoProfile', '-Command', `
+        Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'youtube-sorter|msedgewebview2' } | ForEach-Object { '{0} {1} {2}' -f $_.ProcessId, $_.ParentProcessId, $_.CommandLine }
+        Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -ge 9000 | Format-Table LocalAddress, LocalPort, OwningProcess
+        Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 3 -ErrorAction SilentlyContinue | Format-List TimeCreated, Message
+      `], { encoding: 'utf8' }));
+      throw new Error('the app did not show its feed in 40 s');
+    }
     try {
       const browser = await chromium.connectOverCDP('http://127.0.0.1:9222', { timeout: 5000 });
       const page = browser.contexts()[0]?.pages()[0];
