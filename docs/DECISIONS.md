@@ -4,3 +4,17 @@ Every choice the builder makes that the brief and contract don't settle. Newest 
 
 | # | Date (UTC) | Topic | Options considered | Chosen | Why | How to change later |
 |---|---|---|---|---|---|---|
+| 1 | 2026-12-23 | Telling Shorts apart | Feed link (`/shorts/<id>`); probing `/shorts/<id>` per video; `#shorts` in the title | Feed link | Checked on a real feed on 2026-12-23: Shorts entries link to `/shorts/`, others to `/watch`. No extra requests, no guessing | `src/core/feedParser.ts` |
+| 2 | 2026-12-23 | Handle to channel id | Page's canonical link; `externalId` in page scripts; third-party service | Canonical link, then title from `og:title` | Checked on real `/@`, `/c/` and `/user/` pages. Public HTML, most stable of the three | `src/core/channelResolver.ts` |
+| 3 | 2026-12-23 | EU consent page | Follow to consent.youtube.com; send the `SOCS=CAI` (reject) cookie | Send the cookie | Keeps every request on `www.youtube.com`; no tracking accepted | `src-tauri/src/http.rs` |
+| 4 | 2026-12-23 | Refresh schedule | Manual; on launch; timer | Manual, plus the new channels right after they are added | Contract requires manual only; simplest and politest | Call `store.refresh()` on launch |
+| 5 | 2026-12-23 | Retries | Retry with back-off; none | None; the next refresh tries again | Brief: no hammering on failure | `src/core/refresh.ts` |
+| 6 | 2026-12-23 | Thumbnails | Feed URL (`i1…i4.ytimg.com`); built from the video id | `https://i.ytimg.com/vi/<id>/mqdefault.jpg` | One host to allow, 16:9, small, and imported backups cannot point anywhere else | `thumbnailUrl` in `src/core/model.ts` |
+| 7 | 2026-12-23 | Title entities | Decode once (XML); decode twice | Once | Real feeds are escaped once; twice would corrupt a title that contains `&amp;` | `src/core/feedParser.ts` |
+| 8 | 2026-12-23 | Selecting several categories | Multi-select; one at a time plus All | One at a time plus All | Brief: "one category at a time". Videos are de-duplicated by id in every view | `src/core/feed.ts` |
+| 9 | 2026-12-23 | Shorts in Watch later | Hide; show | Show, with the badge | The user saved it on purpose; Y7 is about the feed | `src/core/feed.ts` |
+| 10 | 2026-12-23 | Hide watched in Watch later | Apply; ignore | Apply, with its own toggle | Contract says per view | `src/core/feed.ts` |
+| 11 | 2026-12-23 | Storage format | SQLite; JSON files | `data.json` (user data) and `cache.json` (feeds) | Small data, easy to back up, no dependency | `StoragePort` |
+| 12 | 2026-12-23 | Interface tests | Simulated DOM components; real browser | Real browser (Playwright, installed Chrome) | Checks layout, focus and dialogs for real. Coverage report therefore covers `src/core` only | `playwright.config.ts` |
+| 13 | 2026-12-23 | Automated accessibility library | axe-core (MPL-2.0); own checks | Own contrast and keyboard checks | Licence is outside the contract's list | Add as a dev dependency |
+| 14 | 2026-12-23 | Second app window | Ignore; single-instance plugin | Single-instance plugin | Two running copies would overwrite each other's data | `src-tauri/src/lib.rs` |
