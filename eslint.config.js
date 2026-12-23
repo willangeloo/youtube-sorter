@@ -5,7 +5,7 @@ export default tseslint.config(
   { ignores: ['dist', 'dist-demo', 'coverage', 'src-tauri/target', 'src-tauri/gen', 'test-results', 'playwright-report', 'qa'] },
   js.configs.recommended,
   tseslint.configs.strict,
-  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { console: 'readonly', process: 'readonly' } } },
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { console: 'readonly', process: 'readonly', localStorage: 'readonly' } } },
   {
     // N8: the core must run anywhere, so no desktop, interface or browser-window code.
     files: ['src/core/**'],
