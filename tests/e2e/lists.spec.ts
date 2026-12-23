@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { t } from '../../src/strings';
-import { checkbox, expectVideos, goTo, openApp, sample, TITLE, watched, watchLater } from './helpers';
+import { button, checkbox, expectVideos, goTo, openApp, sample, TITLE, videos, watched, watchLater } from './helpers';
 
 test('Y-Y5-01 one click adds to Watch later and one click removes', async ({ page }) => {
   await openApp(page, sample());
@@ -52,4 +52,24 @@ test('Y-Y6-02 Hide watched is on by default and turned off per view', async ({ p
   await page.reload();
   await goTo(page, 'Study');
   await expect(hide).not.toBeChecked();
+});
+
+test('Y-Y4-01 a click opens the video once, and so does a double click', async ({ page }) => {
+  await openApp(page, sample());
+  const opened = () => page.evaluate(() => window.__opened);
+  await button(page, TITLE.rain).click();
+  await expect.poll(opened).toEqual(['https://www.youtube.com/watch?v=study1_fixt']);
+  await button(page, TITLE.match).dblclick();
+  await expect.poll(opened).toEqual(['https://www.youtube.com/watch?v=study1_fixt', 'https://www.youtube.com/watch?v=sport1_fixt']);
+});
+
+test('Y-Y5-01 Y-Y6-01 a double click never touches the video that moves into place', async ({ page }) => {
+  await openApp(page, sample());
+  for (const title of [TITLE.rain, TITLE.notes, TITLE.match]) await button(page, `${t.feed.watchLater}: ${title}`).click();
+  await watched(page, TITLE.match).dblclick();
+  await expect(videos(page)).toHaveCount(2);
+  await goTo(page, t.nav.watchLater);
+  await expect(videos(page)).toHaveCount(2);
+  await button(page, `${t.feed.watchLater}: ${TITLE.notes}`).dblclick();
+  await expect(videos(page)).toHaveCount(1);
 });

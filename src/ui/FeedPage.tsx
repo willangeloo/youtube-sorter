@@ -4,7 +4,7 @@ import type { View } from '../core/model';
 import type { AppStore } from '../core/store';
 import { timeAgo } from '../core/timeAgo';
 import { t } from '../strings';
-import { isSecondClick, useNow, useStore } from './hooks';
+import { useNow, useStore } from './hooks';
 
 const PAGE_SIZE = 60;
 
@@ -166,7 +166,7 @@ function VideoCard({ item, now, onOpen, onWatched, onWatchLater }: CardProps) {
         {item.isShort && <span class="badge">{t.feed.short}</span>}
       </div>
       <h2>
-        <button type="button" class="watch" onClick={(e) => { if (!isSecondClick(e)) onOpen(); }} dir="auto" title={item.title}>{item.title}</button>
+        <button type="button" class="watch" onClick={onOpen} dir="auto" title={item.title}>{item.title}</button>
       </h2>
       <p class="meta">
         <span class="channel" dir="auto">{item.channelTitle}</span>

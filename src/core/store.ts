@@ -43,6 +43,7 @@ export class AppStore {
   private readonly locked = new Set<FileName>();
   private readonly unsaved = new Set<FileName>();
   private saving: Promise<void> | null = null;
+  private refreshing: Promise<void> | null = null;
   /** Channels whose feed is being loaded. */
   private readonly loading = new Map<string, Promise<boolean>>();
 
@@ -148,8 +149,16 @@ export class AppStore {
 
   // Feeds
 
-  /** Loads every channel's feed. Resolves when all are done; never rejects. */
-  async refresh(): Promise<void> {
+  /** Loads every channel's feed, or joins the refresh that is running. Resolves when all are done; never rejects. */
+  refresh(): Promise<void> {
+    // Set before anything is announced, so a listener that refreshes joins this one.
+    this.refreshing ??= Promise.resolve()
+      .then(() => this.refreshAll())
+      .finally(() => (this.refreshing = null));
+    return this.refreshing;
+  }
+
+  private async refreshAll(): Promise<void> {
     const loaded = await this.loadFeeds(this.state.data.channels.map((c) => c.id));
     if (loaded) this.changeCache({ lastUpdated: this.now().toISOString() });
   }
@@ -299,7 +308,7 @@ export class AppStore {
     this.saving ??= this.writeUnsaved();
   }
 
-  /** One write at a time. A file that fails stays unsaved and is tried again with the next change. */
+  /** One write at a time. A file that fails stays unsaved and is tried again at the next change after this. */
   private async writeUnsaved(): Promise<void> {
     await Promise.resolve();
     const failed = new Set<FileName>();

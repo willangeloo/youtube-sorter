@@ -7,7 +7,7 @@ import { CategoriesPage } from './CategoriesPage';
 import { ChannelsPage } from './ChannelsPage';
 import { ConfirmDialog, type Confirmation } from './Dialog';
 import { FeedPage } from './FeedPage';
-import { useStore } from './hooks';
+import { useSingleClicks, useStore } from './hooks';
 import { SettingsPage } from './SettingsPage';
 
 type Page = View | { kind: 'channels' } | { kind: 'categories' } | { kind: 'settings' };
@@ -22,6 +22,7 @@ function noticeText(notice: Notice): string {
 
 export function App({ store }: { store: AppStore }) {
   const { data, notices } = useStore(store);
+  useSingleClicks();
   const [chosen, setPage] = useState<Page>({ kind: 'all' });
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -83,7 +84,7 @@ export function App({ store }: { store: AppStore }) {
         {notices.map((notice, i) => (
           <div class="notice" role="alert" key={i}>
             <p>{noticeText(notice)}</p>
-            <button type="button" onClick={() => store.dismissNotice(notice)}>{t.notices.dismiss}</button>
+            <button type="button" onClick={() => { store.dismissNotice(notice); setTimeout(focusHeading); }}>{t.notices.dismiss}</button>
           </div>
         ))}
         <h1 ref={heading} tabIndex={-1} dir="auto">{title}</h1>

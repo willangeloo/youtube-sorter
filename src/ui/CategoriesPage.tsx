@@ -4,7 +4,7 @@ import type { Category } from '../core/model';
 import type { AppStore } from '../core/store';
 import { t } from '../strings';
 import type { Confirmation } from './Dialog';
-import { isSecondClick, useStore } from './hooks';
+import { useStore } from './hooks';
 
 interface Props {
   store: AppStore;
@@ -31,7 +31,7 @@ export function CategoriesPage({ store, ask, focusHeading }: Props) {
           {t.categories.name}
           <input type="text" value={name} onInput={(e) => { setName(e.currentTarget.value); setProblem(null); }} />
         </label>
-        <button type="submit" class="primary" onClick={(e) => { if (isSecondClick(e)) e.preventDefault(); }}>{t.categories.create}</button>
+        <button type="submit" class="primary">{t.categories.create}</button>
       </form>
       <p role="status" class="message bad">{problem && t.categories.problems[problem]}</p>
       {data.categories.length === 0 ? (

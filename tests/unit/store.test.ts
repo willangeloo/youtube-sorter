@@ -65,6 +65,19 @@ describe('refresh', () => {
     expect(store.state.progress).toBeNull();
   });
 
+  it('Y-Y3-04 a refresh during another one asks for nothing again', async () => {
+    const ids = Array.from({ length: 12 }, (_, i) => `UC${String(i).padStart(22, '0')}`);
+    const { store, requests } = await open(ids);
+    let second: Promise<void> | undefined;
+    store.subscribe(() => {
+      if (store.state.progress?.done === 6) second ??= store.refresh();
+    });
+    await store.refresh();
+    await second;
+    expect(second).toBeDefined();
+    expect(requests).toHaveLength(12);
+  });
+
   it('Y-Y3-04 does nothing without channels', async () => {
     const { store, requests } = await open([]);
     await store.refresh();

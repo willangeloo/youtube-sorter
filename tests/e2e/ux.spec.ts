@@ -161,6 +161,29 @@ test('N7 removing, deleting and importing ask first, and Cancel changes nothing'
   await cancel();
 });
 
+test('N7 a double click never confirms a removal', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 740 });
+  await openApp(page, sample());
+  await goTo(page, t.nav.channels);
+  // Find where the confirm button appears, then put a removal button under the same point.
+  const remove = button(page, `${t.channels.remove}: ${TITLE.study}`);
+  await remove.click();
+  const box = await button(page.getByRole('dialog'), t.channels.confirmRemoveButton).boundingBox();
+  await page.keyboard.press('Escape');
+  if (!box) throw new Error('no confirm button');
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await remove.evaluate((el, { x, y }) => Object.assign(el.style, { position: 'fixed', left: `${x - 20}px`, top: `${y - 20}px` }), point);
+  await page.mouse.click(point.x, point.y, { clickCount: 2, delay: 40 });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('main li').filter({ hasText: TITLE.study })).toHaveCount(1);
+});
+
+test('N7 dismissing a notice moves focus to the page heading', async ({ page }) => {
+  await openApp(page, { data: '{bad' });
+  await press(page, button(page, t.notices.dismiss), 'Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+
 const LONG_CATEGORY = 'W'.repeat(50);
 const LONG_WORD = 'Extraordinarily'.repeat(7);
 

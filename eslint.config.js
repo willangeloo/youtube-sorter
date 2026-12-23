@@ -10,7 +10,7 @@ export default tseslint.config(
     // N8: the core must run anywhere, so no desktop, interface or browser-window code.
     files: ['src/core/**'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['@tauri-apps/*', 'preact*', '../ui/*', '../platform/*', '../strings/*'] }],
+      'no-restricted-imports': ['error', { patterns: ['@tauri-apps/*', 'preact*', '../ui', '../ui/*', '../platform', '../platform/*', '../strings', '../strings/*'] }],
       'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'fetch', 'navigator'],
     },
   },

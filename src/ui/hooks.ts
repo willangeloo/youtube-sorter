@@ -18,5 +18,18 @@ export function useNow(): Date {
   return now;
 }
 
-/** True for the second half of a double click, so it does not open or create something twice. */
-export const isSecondClick = (event: MouseEvent) => event.detail > 1;
+/**
+ * Ignores the second half of a double click everywhere. Lists and dialogs change under the pointer,
+ * so it could confirm a removal or change the next video. Keyboard presses are never affected.
+ */
+export function useSingleClicks(): void {
+  useEffect(() => {
+    const ignoreSecond = (event: MouseEvent) => {
+      if (event.detail <= 1) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    document.addEventListener('click', ignoreSecond, true);
+    return () => document.removeEventListener('click', ignoreSecond, true);
+  }, []);
+}

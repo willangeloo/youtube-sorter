@@ -56,11 +56,11 @@ Open **Categories** and create some, such as Study or Chill. Then, in **Channels
 
 ### 3. Read your feed
 
-Pick a category on the left. Choose **Refresh** to get the newest videos: the app does not do it by itself.
+Pick a category on the left (in a narrow window, choose **Menu** first). Choose **Refresh** to get the newest videos. The app does this by itself only for channels you have just added.
 
 - Choose a video to open it on YouTube.
 - Tick **Watched** and the video is hidden. Untick **Hide watched** at the top to see watched videos again; each view remembers its own choice.
-- **Watch later** keeps the video in its own list until you choose it again.
+- **Watch later** keeps the video in its own list. The button then says **Saved**; choose it again to take the video out.
 - To see Shorts, or to mark videos as watched when you open them, go to **Settings**.
 
 YouTube gives the app about the 15 newest videos of each channel, so older ones do not appear.
@@ -79,7 +79,7 @@ Everything stays on your computer, in two files: `data.json` (channels, categori
 
 On Windows, the web view that draws the app keeps its own cache in `%LOCALAPPDATA%\io.github.youtube-sorter`. It holds nothing you need to back up.
 
-If a file is ever damaged, the app keeps it as `data.bad-<number>.json` in the same folder, starts empty and tells you.
+If `data.json` is ever damaged, the app keeps it as `data.bad-<number>.json` in the same folder, starts empty and tells you. A damaged `cache.json` is kept the same way, and **Refresh** loads the videos again.
 
 ## Uninstall
 
@@ -127,7 +127,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 The interface tests need Chrome. Set `CHROME_PATH` if it is not in the usual place.
 
-**Release:** set the version in `package.json` and `src-tauri/Cargo.toml`, add it to `CHANGELOG.md`, then push a tag such as `v1.0.0`. GitHub Actions builds the installers and publishes them.
+**Release:** set the version in `package.json` and `src-tauri/Cargo.toml`, run `npm install` and `cargo check --manifest-path src-tauri/Cargo.toml` so both lockfiles follow, add it to `CHANGELOG.md`, commit, then push a tag such as `v1.0.0`. GitHub Actions builds the installers and publishes them.
 
 More: [architecture](docs/ARCHITECTURE.md) · [measuring speed and memory](docs/MEASURING.md) · [decisions](docs/DECISIONS.md) · [test plan](docs/TEST_PLAN.md)
 
