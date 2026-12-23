@@ -1,0 +1,49 @@
+# Builds the installers. Used by CI (to prove they build) and by the release.
+name: Build
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, bundles: nsis }
+          - { name: Linux, os: ubuntu-22.04, bundles: "deb,appimage" }
+          - { name: macOS, os: macos-latest, bundles: dmg }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - if: matrix.name == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: npx tauri build --bundles ${{ matrix.bundles }} -- --locked
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir installers
+          find src-tauri/target/release/bundle -maxdepth 2 -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.dmg' \) -exec cp {} installers/ \;
+          ls -l installers
+      - name: Windows download is at most 20 MB (N2)
+        if: matrix.name == 'Windows'
+        shell: bash
+        run: |
+          size=$(stat -c %s installers/*.exe)
+          echo "Windows installer: $size bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$size" -le 20000000
+      - uses: actions/upload-artifact@v5
+        with: { name: "installers-${{ matrix.name }}", path: installers, if-no-files-found: error }
+      - name: Install and try the Windows app (N1, N3, N4)
+        if: matrix.name == 'Windows'
+        shell: bash
+        run: node scripts/smoke-windows.mjs installers/*.exe

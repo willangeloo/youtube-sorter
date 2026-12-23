@@ -1,0 +1,40 @@
+{
+  "name": "youtube-sorter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sort your YouTube channels into your own categories and read a clean feed per category.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "dev": "vite --mode demo",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "vite build --mode demo --outDir dist-demo",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
+    "e2e": "playwright test",
+    "licences": "node scripts/check-licences.mjs",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "22.20.8",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "jsdom": "31.3.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

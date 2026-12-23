@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCgamesFixture0000000000"/>
+ <id>yt:channel:gamesFixture0000000000</id>
+ <yt:channelId>gamesFixture0000000000</yt:channelId>
+ <title>Pixel Garden</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCgamesFixture0000000000"/>
+ <author>
+  <name>Pixel Garden</name>
+  <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+ </author>
+ <published>2020-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:games1_fixt</id>
+  <yt:videoId>games1_fixt</yt:videoId>
+  <yt:channelId>UCgamesFixture0000000000</yt:channelId>
+  <title>Building a cosy farm, day 12</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=games1_fixt"/>
+  <author>
+   <name>Pixel Garden</name>
+   <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+  </author>
+  <published>2026-12-20T10:00:00+00:00</published>
+  <updated>2026-12-20T10:00:00+00:00</updated>
+  <media:group>
+   <media:title>Building a cosy farm, day 12</media:title>
+   <media:content url="https://www.youtube.com/v/games1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/games1_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:games2_fixt</id>
+  <yt:videoId>games2_fixt</yt:videoId>
+  <yt:channelId>UCgamesFixture0000000000</yt:channelId>
+  <title>Speedrun fail</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/games2_fixt"/>
+  <author>
+   <name>Pixel Garden</name>
+   <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+  </author>
+  <published>2026-12-17T10:00:00+00:00</published>
+  <updated>2026-12-17T10:00:00+00:00</updated>
+  <media:group>
+   <media:title>Speedrun fail</media:title>
+   <media:content url="https://www.youtube.com/v/games2_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/games2_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:games3_fixt</id>
+  <yt:videoId>games3_fixt</yt:videoId>
+  <yt:channelId>UCgamesFixture0000000000</yt:channelId>
+  <title>Ten small games worth your evening</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=games3_fixt"/>
+  <author>
+   <name>Pixel Garden</name>
+   <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+  </author>
+  <published>2026-12-14T10:00:00+00:00</published>
+  <updated>2026-12-14T10:00:00+00:00</updated>
+  <media:group>
+   <media:title>Ten small games worth your evening</media:title>
+   <media:content url="https://www.youtube.com/v/games3_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/games3_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:games4_fixt</id>
+  <yt:videoId>games4_fixt</yt:videoId>
+  <yt:channelId>UCgamesFixture0000000000</yt:channelId>
+  <title>Pixel art basics</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=games4_fixt"/>
+  <author>
+   <name>Pixel Garden</name>
+   <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+  </author>
+  <published>2026-12-11T10:00:00+00:00</published>
+  <updated>2026-12-11T10:00:00+00:00</updated>
+  <media:group>
+   <media:title>Pixel art basics</media:title>
+   <media:content url="https://www.youtube.com/v/games4_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/games4_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:games5_fixt</id>
+  <yt:videoId>games5_fixt</yt:videoId>
+  <yt:channelId>UCgamesFixture0000000000</yt:channelId>
+  <title>Retro console repair</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=games5_fixt"/>
+  <author>
+   <name>Pixel Garden</name>
+   <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+  </author>
+  <published>2026-12-08T10:00:00+00:00</published>
+  <updated>2026-12-08T10:00:00+00:00</updated>
+  <media:group>
+   <media:title>Retro console repair</media:title>
+   <media:content url="https://www.youtube.com/v/games5_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/games5_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:games6_fixt</id>
+  <yt:videoId>games6_fixt</yt:videoId>
+  <yt:channelId>UCgamesFixture0000000000</yt:channelId>
+  <title>The history of side-scrollers</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=games6_fixt"/>
+  <author>
+   <name>Pixel Garden</name>
+   <uri>https://www.youtube.com/channel/UCgamesFixture0000000000</uri>
+  </author>
+  <published>2026-12-05T10:00:00+00:00</published>
+  <updated>2026-12-05T10:00:00+00:00</updated>
+  <media:group>
+   <media:title>The history of side-scrollers</media:title>
+   <media:content url="https://www.youtube.com/v/games6_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/games6_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+</feed>

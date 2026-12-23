@@ -55,3 +55,16 @@ Every contract id and what proves it. Automated tests carry the id in their name
 | N10 | ci: lockfiles (`npm ci`, `cargo --locked`) and licence script |
 | N11 | check: files and README sections |
 | N12 | ci: lint forbids literal text in the interface |
+
+## Interface names the e2e tests rely on
+
+Texts come from `src/strings/en.ts`; tests import `t` instead of repeating them.
+
+- **Navigation:** `navigation` "Views" with one `button` per view: All, each category, Uncategorised, Watch later, Channels, Categories, Settings. The current one has `aria-current="page"`. Below 760 px a "Menu" button (`aria-expanded`) shows and hides it. `main` starts with a level-1 heading naming the view.
+- **Feed and Watch later:** `searchbox` "Search videos", `checkbox` "Hide watched", `button` "Refresh" (feed views only), "Last updated …", `progressbar` "Refreshing" with "n of m channels". Videos are `listitem`s of the `list` "Videos". Each has a `button` whose name is the video title (opens it), an `img` (empty alt), the channel title, the time ago, a "Short" badge if it is one, a `checkbox` "Watched: <title>" and a toggle `button` "Watch later: <title>" (`aria-pressed`). After 60 videos, a "Show more" button. An `alert` appears when channels failed.
+- **Channels:** `textbox` "Channel URL", `button` "Add channel", file input labelled with the Takeout text, results in the `status` region, `searchbox` "Search channels", `list` "Channels". Each `listitem` has the title, the error text if its feed failed, a `button` "Categories: <title>" (`aria-expanded`) that shows one `checkbox` per category, and a `button` "Remove: <title>".
+- **Categories:** `textbox` "New category", `button` "Create", `list` "Categories". Each `listitem` has buttons "Rename: <name>", "Move up: <name>", "Move down: <name>", "Delete: <name>". Rename shows a `textbox` "New name for <name>" with "Save" and "Cancel".
+- **Settings:** the two checkboxes, `button` "Export backup", file input "Import backup", results in the `status` region.
+- **Confirmations:** a modal `dialog` named by its question, with "Cancel" (focused first) and the confirm button. Notices are `alert`s with a "Dismiss" button.
+
+The demo build keeps its files in `localStorage` under `youtube-sorter:data` and `youtube-sorter:cache` (bad copies: `youtube-sorter:<file>.bad`), reads YouTube through `/__yt/<path>` (served from `tests/fixtures/youtube`, overridable with `page.route`), and opens videos with `window.open`.

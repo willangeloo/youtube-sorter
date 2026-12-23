@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCcookFixture00000000000"/>
+ <id>yt:channel:cookFixture00000000000</id>
+ <yt:channelId>cookFixture00000000000</yt:channelId>
+ <title>Slow Kitchen</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCcookFixture00000000000"/>
+ <author>
+  <name>Slow Kitchen</name>
+  <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+ </author>
+ <published>2020-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:cook1_fixtu</id>
+  <yt:videoId>cook1_fixtu</yt:videoId>
+  <yt:channelId>UCcookFixture00000000000</yt:channelId>
+  <title>Bread with three ingredients</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=cook1_fixtu"/>
+  <author>
+   <name>Slow Kitchen</name>
+   <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+  </author>
+  <published>2026-12-20T12:00:00+00:00</published>
+  <updated>2026-12-20T12:00:00+00:00</updated>
+  <media:group>
+   <media:title>Bread with three ingredients</media:title>
+   <media:content url="https://www.youtube.com/v/cook1_fixtu?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/cook1_fixtu/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:cook2_fixtu</id>
+  <yt:videoId>cook2_fixtu</yt:videoId>
+  <yt:channelId>UCcookFixture00000000000</yt:channelId>
+  <title>One-pan lunch</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/cook2_fixtu"/>
+  <author>
+   <name>Slow Kitchen</name>
+   <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+  </author>
+  <published>2026-12-17T12:00:00+00:00</published>
+  <updated>2026-12-17T12:00:00+00:00</updated>
+  <media:group>
+   <media:title>One-pan lunch</media:title>
+   <media:content url="https://www.youtube.com/v/cook2_fixtu?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/cook2_fixtu/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:cook3_fixtu</id>
+  <yt:videoId>cook3_fixtu</yt:videoId>
+  <yt:channelId>UCcookFixture00000000000</yt:channelId>
+  <title>Soup for a cold day</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=cook3_fixtu"/>
+  <author>
+   <name>Slow Kitchen</name>
+   <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+  </author>
+  <published>2026-12-14T12:00:00+00:00</published>
+  <updated>2026-12-14T12:00:00+00:00</updated>
+  <media:group>
+   <media:title>Soup for a cold day</media:title>
+   <media:content url="https://www.youtube.com/v/cook3_fixtu?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/cook3_fixtu/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:cook4_fixtu</id>
+  <yt:videoId>cook4_fixtu</yt:videoId>
+  <yt:channelId>UCcookFixture00000000000</yt:channelId>
+  <title>Knife skills</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=cook4_fixtu"/>
+  <author>
+   <name>Slow Kitchen</name>
+   <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+  </author>
+  <published>2026-12-11T12:00:00+00:00</published>
+  <updated>2026-12-11T12:00:00+00:00</updated>
+  <media:group>
+   <media:title>Knife skills</media:title>
+   <media:content url="https://www.youtube.com/v/cook4_fixtu?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/cook4_fixtu/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:cook5_fixtu</id>
+  <yt:videoId>cook5_fixtu</yt:videoId>
+  <yt:channelId>UCcookFixture00000000000</yt:channelId>
+  <title>What to do with old rice</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=cook5_fixtu"/>
+  <author>
+   <name>Slow Kitchen</name>
+   <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+  </author>
+  <published>2026-12-08T12:00:00+00:00</published>
+  <updated>2026-12-08T12:00:00+00:00</updated>
+  <media:group>
+   <media:title>What to do with old rice</media:title>
+   <media:content url="https://www.youtube.com/v/cook5_fixtu?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/cook5_fixtu/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:cook6_fixtu</id>
+  <yt:videoId>cook6_fixtu</yt:videoId>
+  <yt:channelId>UCcookFixture00000000000</yt:channelId>
+  <title>Pickles in ten minutes</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=cook6_fixtu"/>
+  <author>
+   <name>Slow Kitchen</name>
+   <uri>https://www.youtube.com/channel/UCcookFixture00000000000</uri>
+  </author>
+  <published>2026-12-05T12:00:00+00:00</published>
+  <updated>2026-12-05T12:00:00+00:00</updated>
+  <media:group>
+   <media:title>Pickles in ten minutes</media:title>
+   <media:content url="https://www.youtube.com/v/cook6_fixtu?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/cook6_fixtu/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+</feed>

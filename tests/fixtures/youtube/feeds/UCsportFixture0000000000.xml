@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCsportFixture0000000000"/>
+ <id>yt:channel:sportFixture0000000000</id>
+ <yt:channelId>sportFixture0000000000</yt:channelId>
+ <title>Harbour Football</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCsportFixture0000000000"/>
+ <author>
+  <name>Harbour Football</name>
+  <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+ </author>
+ <published>2020-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:sport1_fixt</id>
+  <yt:videoId>sport1_fixt</yt:videoId>
+  <yt:channelId>UCsportFixture0000000000</yt:channelId>
+  <title>Match highlights: Harbour 3–1 Hillside</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=sport1_fixt"/>
+  <author>
+   <name>Harbour Football</name>
+   <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+  </author>
+  <published>2026-12-20T09:00:00+00:00</published>
+  <updated>2026-12-20T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Match highlights: Harbour 3–1 Hillside</media:title>
+   <media:content url="https://www.youtube.com/v/sport1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/sport1_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:sport2_fixt</id>
+  <yt:videoId>sport2_fixt</yt:videoId>
+  <yt:channelId>UCsportFixture0000000000</yt:channelId>
+  <title>Goal of the week</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/sport2_fixt"/>
+  <author>
+   <name>Harbour Football</name>
+   <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+  </author>
+  <published>2026-12-17T09:00:00+00:00</published>
+  <updated>2026-12-17T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Goal of the week</media:title>
+   <media:content url="https://www.youtube.com/v/sport2_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/sport2_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:sport3_fixt</id>
+  <yt:videoId>sport3_fixt</yt:videoId>
+  <yt:channelId>UCsportFixture0000000000</yt:channelId>
+  <title>Training for beginners</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=sport3_fixt"/>
+  <author>
+   <name>Harbour Football</name>
+   <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+  </author>
+  <published>2026-12-14T09:00:00+00:00</published>
+  <updated>2026-12-14T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Training for beginners</media:title>
+   <media:content url="https://www.youtube.com/v/sport3_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/sport3_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:sport4_fixt</id>
+  <yt:videoId>sport4_fixt</yt:videoId>
+  <yt:channelId>UCsportFixture0000000000</yt:channelId>
+  <title>Why the offside rule exists</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=sport4_fixt"/>
+  <author>
+   <name>Harbour Football</name>
+   <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+  </author>
+  <published>2026-12-11T09:00:00+00:00</published>
+  <updated>2026-12-11T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Why the offside rule exists</media:title>
+   <media:content url="https://www.youtube.com/v/sport4_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/sport4_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:sport5_fixt</id>
+  <yt:videoId>sport5_fixt</yt:videoId>
+  <yt:channelId>UCsportFixture0000000000</yt:channelId>
+  <title>Season preview</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=sport5_fixt"/>
+  <author>
+   <name>Harbour Football</name>
+   <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+  </author>
+  <published>2026-12-08T09:00:00+00:00</published>
+  <updated>2026-12-08T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Season preview</media:title>
+   <media:content url="https://www.youtube.com/v/sport5_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/sport5_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:sport6_fixt</id>
+  <yt:videoId>sport6_fixt</yt:videoId>
+  <yt:channelId>UCsportFixture0000000000</yt:channelId>
+  <title>Interview with the coach</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=sport6_fixt"/>
+  <author>
+   <name>Harbour Football</name>
+   <uri>https://www.youtube.com/channel/UCsportFixture0000000000</uri>
+  </author>
+  <published>2026-12-05T09:00:00+00:00</published>
+  <updated>2026-12-05T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Interview with the coach</media:title>
+   <media:content url="https://www.youtube.com/v/sport6_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/sport6_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+</feed>

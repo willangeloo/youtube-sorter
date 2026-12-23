@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCworldFixture0000000000"/>
+ <id>yt:channel:worldFixture0000000000</id>
+ <yt:channelId>worldFixture0000000000</yt:channelId>
+ <title>Café Ñandú ☕</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCworldFixture0000000000"/>
+ <author>
+  <name>Café Ñandú ☕</name>
+  <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+ </author>
+ <published>2020-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:world1_fixt</id>
+  <yt:videoId>world1_fixt</yt:videoId>
+  <yt:channelId>UCworldFixture0000000000</yt:channelId>
+  <title>Tom &amp; Jerry&#39;s &quot;best&quot; café &lt;3</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=world1_fixt"/>
+  <author>
+   <name>Café Ñandú ☕</name>
+   <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+  </author>
+  <published>2026-12-20T11:00:00+00:00</published>
+  <updated>2026-12-20T11:00:00+00:00</updated>
+  <media:group>
+   <media:title>Tom &amp; Jerry's "best" café &lt;3</media:title>
+   <media:content url="https://www.youtube.com/v/world1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/world1_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:world2_fixt</id>
+  <yt:videoId>world2_fixt</yt:videoId>
+  <yt:channelId>UCworldFixture0000000000</yt:channelId>
+  <title>Receita de pão de queijo 🧀 com café</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=world2_fixt"/>
+  <author>
+   <name>Café Ñandú ☕</name>
+   <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+  </author>
+  <published>2026-12-17T11:00:00+00:00</published>
+  <updated>2026-12-17T11:00:00+00:00</updated>
+  <media:group>
+   <media:title>Receita de pão de queijo 🧀 com café</media:title>
+   <media:content url="https://www.youtube.com/v/world2_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/world2_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:world3_fixt</id>
+  <yt:videoId>world3_fixt</yt:videoId>
+  <yt:channelId>UCworldFixture0000000000</yt:channelId>
+  <title>مرحبا بالعالم: جولة في السوق</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=world3_fixt"/>
+  <author>
+   <name>Café Ñandú ☕</name>
+   <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+  </author>
+  <published>2026-12-14T11:00:00+00:00</published>
+  <updated>2026-12-14T11:00:00+00:00</updated>
+  <media:group>
+   <media:title>مرحبا بالعالم: جولة في السوق</media:title>
+   <media:content url="https://www.youtube.com/v/world3_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/world3_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:world4_fixt</id>
+  <yt:videoId>world4_fixt</yt:videoId>
+  <yt:channelId>UCworldFixture0000000000</yt:channelId>
+  <title>שלום עולם</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=world4_fixt"/>
+  <author>
+   <name>Café Ñandú ☕</name>
+   <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+  </author>
+  <published>2026-12-11T11:00:00+00:00</published>
+  <updated>2026-12-11T11:00:00+00:00</updated>
+  <media:group>
+   <media:title>שלום עולם</media:title>
+   <media:content url="https://www.youtube.com/v/world4_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/world4_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:world5_fixt</id>
+  <yt:videoId>world5_fixt</yt:videoId>
+  <yt:channelId>UCworldFixture0000000000</yt:channelId>
+  <title>日本の朝ごはん</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=world5_fixt"/>
+  <author>
+   <name>Café Ñandú ☕</name>
+   <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+  </author>
+  <published>2026-12-08T11:00:00+00:00</published>
+  <updated>2026-12-08T11:00:00+00:00</updated>
+  <media:group>
+   <media:title>日本の朝ごはん</media:title>
+   <media:content url="https://www.youtube.com/v/world5_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/world5_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:world6_fixt</id>
+  <yt:videoId>world6_fixt</yt:videoId>
+  <yt:channelId>UCworldFixture0000000000</yt:channelId>
+  <title>Müsli für Anfänger</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=world6_fixt"/>
+  <author>
+   <name>Café Ñandú ☕</name>
+   <uri>https://www.youtube.com/channel/UCworldFixture0000000000</uri>
+  </author>
+  <published>2026-12-05T11:00:00+00:00</published>
+  <updated>2026-12-05T11:00:00+00:00</updated>
+  <media:group>
+   <media:title>Müsli für Anfänger</media:title>
+   <media:content url="https://www.youtube.com/v/world6_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/world6_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+</feed>
