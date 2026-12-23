@@ -112,6 +112,7 @@ test('N7 choosing a view from the narrow menu moves focus to its heading', async
   await expect(heading).toBeFocused();
   await press(page, button(page, t.nav.menu), 'Enter');
   await press(page, button(nav(page), t.nav.all), 'Enter');
+  await expect(heading).toBeFocused();
   await press(page, button(page, t.feed.addChannels), 'Enter');
   await expect(heading).toHaveText(t.nav.channels);
   await expect(heading).toBeFocused();

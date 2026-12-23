@@ -50,10 +50,15 @@ writeFileSync(
   }),
 );
 
-// 3. Start it with WebView2's debugging port, and wait for the cached feed.
+// 3. Start it with WebView2's debugging port, and wait for the cached feed. The app sets its own
+// browser arguments, which win over the environment variable, so use the machine policy instead.
+execFileSync('reg', [
+  'add', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments',
+  '/v', 'youtube-sorter.exe', '/t', 'REG_SZ', '/d', '--remote-debugging-port=9222', '/f',
+]);
 async function launch() {
   const start = Date.now();
-  const child = spawn(app, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' } });
+  const child = spawn(app);
   child.on('exit', (code) => console.log(`app process ended: ${code}`));
   for (;;) {
     if (Date.now() - start > 40_000) {
