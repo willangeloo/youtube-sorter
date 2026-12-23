@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { ChannelError } from '../core/channelResolver';
+import { searchable } from '../core/feed';
 import type { Channel } from '../core/model';
 import type { AppStore } from '../core/store';
 import { t } from '../strings';
@@ -43,9 +44,9 @@ export function ChannelsPage({ store, ask, focusHeading }: Props) {
   };
 
   const name = (c: Channel) => c.title || t.channels.untitled(c.id);
-  const wanted = search.trim().toLowerCase();
+  const wanted = searchable(search.trim());
   const shown = data.channels
-    .filter((c) => name(c).toLowerCase().includes(wanted))
+    .filter((c) => searchable(name(c)).includes(wanted))
     .sort((a, b) => name(a).localeCompare(name(b), t.locale));
 
   return (

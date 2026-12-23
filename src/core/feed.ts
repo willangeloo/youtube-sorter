@@ -20,7 +20,7 @@ export function hidesWatched(data: UserData, view: View): boolean {
 }
 
 /** Lower case without accents, so "cafe" finds "Café". */
-function searchable(text: string): string {
+export function searchable(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 

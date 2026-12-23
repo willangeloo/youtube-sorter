@@ -291,6 +291,29 @@ describe('storage', () => {
     expect(store.state.notices).toEqual([]);
   });
 
+  it('Y-S-01 saves a change made at the moment a save ends', async () => {
+    for (let steps = 0; steps < 12; steps++) {
+      const { store, files } = await open();
+      store.setWatched('study1_fixt', true);
+      for (let i = 0; i < steps; i++) await Promise.resolve();
+      store.setWatched('study2_fixt', true);
+      await store.flush();
+      expect(JSON.parse(files.get('data') ?? '{}').watched, `after ${steps} steps`).toHaveLength(2);
+    }
+  });
+
+  it('Y-S-01 saves again what failed before, with the next change', async () => {
+    const { store, files, control } = await open();
+    control.failWrites = true;
+    store.setWatched('study1_fixt', true);
+    await store.flush();
+    control.failWrites = false;
+    await store.refresh();
+    await store.flush();
+    expect(JSON.parse(files.get('data') ?? '{}').watched).toEqual(['study1_fixt']);
+    expect(store.state.notices).toEqual([]);
+  });
+
   it.each([
     ['not JSON', '{"channels":'],
     ['wrong types', JSON.stringify({ ...emptyData(), channels: {} })],

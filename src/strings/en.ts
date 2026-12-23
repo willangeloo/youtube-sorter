@@ -44,6 +44,7 @@ export const en = {
     noChannels: 'No channels yet. Add the channels you follow to see their latest videos here.',
     addChannels: 'Add channels',
     noVideos: 'No videos to show here.',
+    allWatched: 'The videos here are hidden because you watched them. Turn off Hide watched to see them.',
     noChannelsInView: 'No channels in this category yet. Choose them on the Channels page.',
     noMatches: 'No videos match your search.',
     noWatchLater: 'Nothing saved yet. Choose Watch later on any video to keep it here.',

@@ -19,7 +19,13 @@ export const ports: Ports = {
       return `${key(file)}.bad`;
     },
   },
-  links: { open: async (url) => void window.open(url, '_blank', 'noopener') },
+  links: {
+    async open(url) {
+      // Takes a moment, like the call to the desktop shell does.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      window.open(url, '_blank', 'noopener');
+    },
+  },
   exports: {
     async save(name, text) {
       const link = document.createElement('a');

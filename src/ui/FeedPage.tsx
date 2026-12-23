@@ -4,7 +4,7 @@ import type { View } from '../core/model';
 import type { AppStore } from '../core/store';
 import { timeAgo } from '../core/timeAgo';
 import { t } from '../strings';
-import { useNow, useStore } from './hooks';
+import { isSecondClick, useNow, useStore } from './hooks';
 
 const PAGE_SIZE = 60;
 
@@ -33,21 +33,20 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
 
   const open = (item: ViewItem) => {
     setOpenFailed(false);
-    store.openVideo(item.id).catch(() => setOpenFailed(true));
+    return store.openVideo(item.id).catch(() => setOpenFailed(true));
   };
 
   /** Runs a change that may take the item out of the list, and keeps keyboard focus near it. */
-  const change = (index: number, control: string, run: () => void) => {
+  const change = (index: number, control: string, run: () => void | Promise<void>) => {
     const before = items.length;
-    run();
-    setTimeout(() => {
+    void Promise.resolve(run()).then(() => setTimeout(() => {
       const after = selectView(store.state.data, store.state.cache, view, search).items.length;
       if (after === before) return;
       const rows = list.current?.querySelectorAll<HTMLElement>(`:scope > li ${control}`);
       const next = rows?.[Math.min(index, rows.length - 1)];
       if (next) next.focus();
       else focusHeading();
-    });
+    }));
   };
 
   return (
@@ -109,12 +108,14 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
           ) : (
             <p>
               {search.trim()
-                ? t.feed.noMatches
+                ? hiddenWatched > 0 ? t.feed.allWatched : t.feed.noMatches
                 : view.kind === 'category' && channels.length === 0
                   ? t.feed.noChannelsInView
                   : !isFeed && data.watchLater.length === 0
                     ? t.feed.noWatchLater
-                    : t.feed.noVideos}
+                    : hiddenWatched > 0
+                      ? t.feed.allWatched
+                      : t.feed.noVideos}
             </p>
           )}
         </div>
@@ -165,7 +166,7 @@ function VideoCard({ item, now, onOpen, onWatched, onWatchLater }: CardProps) {
         {item.isShort && <span class="badge">{t.feed.short}</span>}
       </div>
       <h2>
-        <button type="button" class="watch" onClick={onOpen} dir="auto" title={item.title}>{item.title}</button>
+        <button type="button" class="watch" onClick={(e) => { if (!isSecondClick(e)) onOpen(); }} dir="auto" title={item.title}>{item.title}</button>
       </h2>
       <p class="meta">
         <span class="channel" dir="auto">{item.channelTitle}</span>

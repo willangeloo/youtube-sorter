@@ -17,3 +17,6 @@ export function useNow(): Date {
   }, []);
   return now;
 }
+
+/** True for the second half of a double click, so it does not open or create something twice. */
+export const isSecondClick = (event: MouseEvent) => event.detail > 1;

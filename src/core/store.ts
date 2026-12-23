@@ -296,22 +296,30 @@ export class AppStore {
   private save(file: FileName): void {
     if (this.locked.has(file)) return;
     this.unsaved.add(file);
-    this.saving ??= this.writeUnsaved().finally(() => (this.saving = null));
+    this.saving ??= this.writeUnsaved();
   }
 
-  /** One write at a time. Changes made during a write are saved together by the next one. */
+  /** One write at a time. A file that fails stays unsaved and is tried again with the next change. */
   private async writeUnsaved(): Promise<void> {
     await Promise.resolve();
-    for (const file of this.unsaved) {
+    const failed = new Set<FileName>();
+    for (;;) {
+      const file = [...this.unsaved].find((f) => !failed.has(f));
+      if (!file) break;
       this.unsaved.delete(file);
       try {
         await this.ports.storage.write(file, JSON.stringify(this.state[file]));
       } catch {
-        if (!this.state.notices.some((n) => n.code === 'saveFailed')) {
-          this.set({ notices: [...this.state.notices, { code: 'saveFailed' }] });
-        }
+        failed.add(file);
       }
     }
+    for (const file of failed) this.unsaved.add(file);
+    // No await between leaving the loop and this line, so no change can slip in between.
+    this.saving = null;
+
+    const told = this.state.notices.some((n) => n.code === 'saveFailed');
+    if (failed.size > 0 && !told) this.set({ notices: [...this.state.notices, { code: 'saveFailed' }] });
+    if (failed.size === 0 && told) this.set({ notices: this.state.notices.filter((n) => n.code !== 'saveFailed') });
   }
 
   private async load<T>(file: FileName, parse: (text: string) => T, empty: () => T): Promise<T> {

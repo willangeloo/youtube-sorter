@@ -4,7 +4,7 @@ import type { Category } from '../core/model';
 import type { AppStore } from '../core/store';
 import { t } from '../strings';
 import type { Confirmation } from './Dialog';
-import { useStore } from './hooks';
+import { isSecondClick, useStore } from './hooks';
 
 interface Props {
   store: AppStore;
@@ -29,9 +29,9 @@ export function CategoriesPage({ store, ask, focusHeading }: Props) {
       <form class="toolbar" onSubmit={create}>
         <label class="field">
           {t.categories.name}
-          <input type="text" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+          <input type="text" value={name} onInput={(e) => { setName(e.currentTarget.value); setProblem(null); }} />
         </label>
-        <button type="submit" class="primary">{t.categories.create}</button>
+        <button type="submit" class="primary" onClick={(e) => { if (isSecondClick(e)) e.preventDefault(); }}>{t.categories.create}</button>
       </form>
       <p role="status" class="message bad">{problem && t.categories.problems[problem]}</p>
       {data.categories.length === 0 ? (
@@ -90,6 +90,12 @@ function CategoryRow({ store, category, channels, first, last, onDelete }: RowPr
     setTimeout(() => renameButton.current?.focus());
   };
 
+  const move = (step: -1 | 1, button: HTMLElement) => {
+    store.moveCategory(category.id, step);
+    // Moving the row in the page drops the focus.
+    setTimeout(() => button.focus());
+  };
+
   if (editing) {
     return (
       <li class="row">
@@ -119,8 +125,8 @@ function CategoryRow({ store, category, channels, first, last, onDelete }: RowPr
         <strong dir="auto">{category.name}</strong>
         <span class="muted">{t.categories.channelCount(channels)}</span>
       </div>
-      <button type="button" aria-disabled={first} aria-label={`${t.categories.moveUp}: ${category.name}`} title={t.categories.moveUp} onClick={() => store.moveCategory(category.id, -1)}>↑</button>
-      <button type="button" aria-disabled={last} aria-label={`${t.categories.moveDown}: ${category.name}`} title={t.categories.moveDown} onClick={() => store.moveCategory(category.id, 1)}>↓</button>
+      <button type="button" aria-disabled={first} aria-label={`${t.categories.moveUp}: ${category.name}`} title={t.categories.moveUp} onClick={(e) => move(-1, e.currentTarget)}>↑</button>
+      <button type="button" aria-disabled={last} aria-label={`${t.categories.moveDown}: ${category.name}`} title={t.categories.moveDown} onClick={(e) => move(1, e.currentTarget)}>↓</button>
       <button ref={renameButton} type="button" aria-label={`${t.categories.rename}: ${category.name}`} onClick={() => setDraft(category.name)}>{t.categories.rename}</button>
       <button type="button" aria-label={`${t.categories.remove}: ${category.name}`} onClick={onDelete}>{t.categories.remove}</button>
     </li>

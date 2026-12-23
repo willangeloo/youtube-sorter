@@ -32,22 +32,25 @@ export function App({ store }: { store: AppStore }) {
   const title = page.kind === 'category' ? (category?.name ?? '') : t.nav[page.kind];
   const key = pageKey(page);
 
-  const go = (next: Page) => {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusHeading = () => heading.current?.focus();
+  /** `focus` when the pressed button disappears with the change. */
+  const go = (next: Page, focus: boolean) => {
     setPage(next);
     setMenuOpen(false);
+    if (focus) setTimeout(focusHeading);
   };
   const ask = (next: Confirmation) => {
     opener.current = document.activeElement;
     setConfirmation(next);
   };
-  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [key]);
 
   const link = (target: Page, label: string) => (
     <li key={pageKey(target)}>
-      <button type="button" aria-current={pageKey(target) === key ? 'page' : undefined} onClick={() => go(target)} dir="auto">
+      <button type="button" aria-current={pageKey(target) === key ? 'page' : undefined} onClick={() => go(target, menuOpen)} dir="auto">
         {label}
       </button>
     </li>
@@ -85,13 +88,13 @@ export function App({ store }: { store: AppStore }) {
         ))}
         <h1 ref={heading} tabIndex={-1} dir="auto">{title}</h1>
         {page.kind === 'channels' ? (
-          <ChannelsPage store={store} ask={ask} focusHeading={() => heading.current?.focus()} />
+          <ChannelsPage store={store} ask={ask} focusHeading={focusHeading} />
         ) : page.kind === 'categories' ? (
-          <CategoriesPage store={store} ask={ask} focusHeading={() => heading.current?.focus()} />
+          <CategoriesPage store={store} ask={ask} focusHeading={focusHeading} />
         ) : page.kind === 'settings' ? (
           <SettingsPage store={store} ask={ask} />
         ) : (
-          <FeedPage key={key} store={store} view={page} goToChannels={() => go({ kind: 'channels' })} focusHeading={() => heading.current?.focus()} />
+          <FeedPage key={key} store={store} view={page} goToChannels={() => go({ kind: 'channels' }, true)} focusHeading={focusHeading} />
         )}
       </main>
       {confirmation && (

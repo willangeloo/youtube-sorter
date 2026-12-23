@@ -49,6 +49,74 @@ test('N7 keyboard only: add, categorise, open and mark watched', async ({ page }
   await expect(button(page, TITLE.rain)).toHaveCount(0);
 });
 
+test('N7 keyboard only: rename, reorder, delete, settings, backup and files', async ({ page }) => {
+  const seed = sample();
+  seed.data.categories.push({ id: 'c-chill', name: 'Chill' });
+  await openApp(page, seed);
+  await press(page, button(nav(page), t.nav.categories), 'Enter');
+  const up = button(page, `${t.categories.moveUp}: Chill`);
+  await press(page, up, 'Enter');
+  await expect(nav(page).getByRole('button').nth(1)).toHaveText('Chill');
+  await expect(up, 'focus stays on the moved category').toBeFocused();
+  const down = button(page, `${t.categories.moveDown}: Chill`);
+  await press(page, down, 'Enter');
+  await expect(nav(page).getByRole('button').nth(1)).toHaveText('Study');
+  await expect(down).toBeFocused();
+
+  await press(page, button(page, `${t.categories.rename}: Chill`), 'Enter');
+  await expect(page.getByRole('textbox', { name: t.categories.newName('Chill') })).toBeFocused();
+  await page.keyboard.type('Calm');
+  await page.keyboard.press('Enter');
+  await expect(button(page, `${t.categories.rename}: Calm`)).toBeFocused();
+
+  await press(page, button(page, `${t.categories.remove}: Calm`), 'Enter');
+  await press(page, button(page.getByRole('dialog'), t.categories.confirmDeleteButton), 'Enter');
+  await expect(button(nav(page), 'Calm')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 }), 'focus moves to the page heading').toBeFocused();
+
+  await press(page, button(nav(page), t.nav.settings), 'Enter');
+  await press(page, checkbox(page, t.settings.showShorts), 'Space');
+  await press(page, checkbox(page, t.settings.markWatchedOnOpen), 'Space');
+  for (const [name, ready] of [[t.settings.exportBackup, 'download'], [t.settings.importBackup, 'filechooser']] as const) {
+    const target = ready === 'download' ? button(page, name) : page.getByLabel(name);
+    await target.focus();
+    const event = ready === 'download' ? page.waitForEvent('download') : page.waitForEvent('filechooser');
+    await page.keyboard.press('Enter');
+    await event;
+  }
+});
+
+test('N7 keyboard focus stays near a video that leaves the list', async ({ page }) => {
+  const seed = sample();
+  seed.data.settings.markWatchedOnOpen = true;
+  await openApp(page, seed);
+  await press(page, button(page, TITLE.match), 'Enter');
+  await expect(button(page, TITLE.match)).toHaveCount(0);
+  await expect(button(page, TITLE.rain)).toBeFocused();
+  await press(page, watched(page, TITLE.rain), 'Space');
+  await expect(watched(page, TITLE.notes)).toBeFocused();
+  await press(page, button(page, `${t.feed.watchLater}: ${TITLE.notes}`), 'Enter');
+  await press(page, checkbox(page, t.feed.hideWatched), 'Space');
+  await expect(button(page, TITLE.match)).toBeVisible();
+  await press(page, button(page, t.feed.refresh), 'Enter');
+  await expect(page.getByText(t.feed.lastUpdated('now'))).toBeVisible();
+});
+
+test('N7 choosing a view from the narrow menu moves focus to its heading', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openApp(page);
+  const heading = page.getByRole('heading', { level: 1 });
+  await press(page, button(page, t.nav.menu), 'Enter');
+  await press(page, button(nav(page), t.nav.settings), 'Enter');
+  await expect(heading).toHaveText(t.nav.settings);
+  await expect(heading).toBeFocused();
+  await press(page, button(page, t.nav.menu), 'Enter');
+  await press(page, button(nav(page), t.nav.all), 'Enter');
+  await press(page, button(page, t.feed.addChannels), 'Enter');
+  await expect(heading).toHaveText(t.nav.channels);
+  await expect(heading).toBeFocused();
+});
+
 test('N7 the confirmation dialog starts on Cancel, keeps focus, and Escape gives it back', async ({ page }) => {
   await openApp(page, sample());
   await goTo(page, t.nav.channels);

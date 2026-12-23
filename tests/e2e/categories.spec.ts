@@ -30,6 +30,15 @@ test('Y-Y2-01 create, rename, reorder and delete a category', async ({ page }) =
   await expect(button(nav(page), 'Relax')).toHaveCount(0);
 });
 
+test('Y-Y2-01 a double click on Create makes one category without an error', async ({ page }) => {
+  await openApp(page);
+  await goTo(page, t.nav.categories);
+  await page.getByRole('textbox', { name: t.categories.name }).fill('Study');
+  await button(page, t.categories.create).dblclick();
+  await expect(button(nav(page), 'Study')).toHaveCount(1);
+  await expect(page.getByRole('status')).toHaveText('');
+});
+
 test('Y-Y2-01 duplicate and too long names are refused', async ({ page }) => {
   await openApp(page, sample());
   await goTo(page, t.nav.categories);
