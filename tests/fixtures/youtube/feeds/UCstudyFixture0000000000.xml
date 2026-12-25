@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCstudyFixture0000000000"/>
+ <id>yt:channel:studyFixture0000000000</id>
+ <yt:channelId>studyFixture0000000000</yt:channelId>
+ <title>Quiet Study Room</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCstudyFixture0000000000"/>
+ <author>
+  <name>Quiet Study Room</name>
+  <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+ </author>
+ <published>2020-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:study1_fixt</id>
+  <yt:videoId>study1_fixt</yt:videoId>
+  <yt:channelId>UCstudyFixture0000000000</yt:channelId>
+  <title>Two hours of rain for reading</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=study1_fixt"/>
+  <author>
+   <name>Quiet Study Room</name>
+   <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+  </author>
+  <published>2026-12-20T08:00:00+00:00</published>
+  <updated>2026-12-20T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>Two hours of rain for reading</media:title>
+   <media:content url="https://www.youtube.com/v/study1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/study1_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:study2_fixt</id>
+  <yt:videoId>study2_fixt</yt:videoId>
+  <yt:channelId>UCstudyFixture0000000000</yt:channelId>
+  <title>How to take better notes</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=study2_fixt"/>
+  <author>
+   <name>Quiet Study Room</name>
+   <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+  </author>
+  <published>2026-12-17T08:00:00+00:00</published>
+  <updated>2026-12-17T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>How to take better notes</media:title>
+   <media:content url="https://www.youtube.com/v/study2_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/study2_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:study3_fixt</id>
+  <yt:videoId>study3_fixt</yt:videoId>
+  <yt:channelId>UCstudyFixture0000000000</yt:channelId>
+  <title>Desk tour in 30 seconds</title>
+  <link rel="alternate" href="https://www.youtube.com/shorts/study3_fixt"/>
+  <author>
+   <name>Quiet Study Room</name>
+   <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+  </author>
+  <published>2026-12-14T08:00:00+00:00</published>
+  <updated>2026-12-14T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>Desk tour in 30 seconds</media:title>
+   <media:content url="https://www.youtube.com/v/study3_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/study3_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:study4_fixt</id>
+  <yt:videoId>study4_fixt</yt:videoId>
+  <yt:channelId>UCstudyFixture0000000000</yt:channelId>
+  <title>Spaced repetition explained</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=study4_fixt"/>
+  <author>
+   <name>Quiet Study Room</name>
+   <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+  </author>
+  <published>2026-12-11T08:00:00+00:00</published>
+  <updated>2026-12-11T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>Spaced repetition explained</media:title>
+   <media:content url="https://www.youtube.com/v/study4_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/study4_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:study5_fixt</id>
+  <yt:videoId>study5_fixt</yt:videoId>
+  <yt:channelId>UCstudyFixture0000000000</yt:channelId>
+  <title>Reading list for winter</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=study5_fixt"/>
+  <author>
+   <name>Quiet Study Room</name>
+   <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+  </author>
+  <published>2026-12-08T08:00:00+00:00</published>
+  <updated>2026-12-08T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>Reading list for winter</media:title>
+   <media:content url="https://www.youtube.com/v/study5_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/study5_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:study6_fixt</id>
+  <yt:videoId>study6_fixt</yt:videoId>
+  <yt:channelId>UCstudyFixture0000000000</yt:channelId>
+  <title>Focus music, part 4</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=study6_fixt"/>
+  <author>
+   <name>Quiet Study Room</name>
+   <uri>https://www.youtube.com/channel/UCstudyFixture0000000000</uri>
+  </author>
+  <published>2026-12-05T08:00:00+00:00</published>
+  <updated>2026-12-05T08:00:00+00:00</updated>
+  <media:group>
+   <media:title>Focus music, part 4</media:title>
+   <media:content url="https://www.youtube.com/v/study6_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/study6_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+</feed>

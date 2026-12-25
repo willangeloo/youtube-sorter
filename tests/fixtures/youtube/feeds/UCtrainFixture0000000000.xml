@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCtrainFixture0000000000"/>
+ <id>yt:channel:trainFixture0000000000</id>
+ <yt:channelId>trainFixture0000000000</yt:channelId>
+ <title>Night Trains</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCtrainFixture0000000000"/>
+ <author>
+  <name>Night Trains</name>
+  <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+ </author>
+ <published>2020-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:train1_fixt</id>
+  <yt:videoId>train1_fixt</yt:videoId>
+  <yt:channelId>UCtrainFixture0000000000</yt:channelId>
+  <title>Across the mountains by sleeper train</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=train1_fixt"/>
+  <author>
+   <name>Night Trains</name>
+   <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+  </author>
+  <published>2026-12-20T13:00:00+00:00</published>
+  <updated>2026-12-20T13:00:00+00:00</updated>
+  <media:group>
+   <media:title>Across the mountains by sleeper train</media:title>
+   <media:content url="https://www.youtube.com/v/train1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/train1_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:train2_fixt</id>
+  <yt:videoId>train2_fixt</yt:videoId>
+  <yt:channelId>UCtrainFixture0000000000</yt:channelId>
+  <title>A map of every night route</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=train2_fixt"/>
+  <author>
+   <name>Night Trains</name>
+   <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+  </author>
+  <published>2026-12-17T13:00:00+00:00</published>
+  <updated>2026-12-17T13:00:00+00:00</updated>
+  <media:group>
+   <media:title>A map of every night route</media:title>
+   <media:content url="https://www.youtube.com/v/train2_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/train2_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:train3_fixt</id>
+  <yt:videoId>train3_fixt</yt:videoId>
+  <yt:channelId>UCtrainFixture0000000000</yt:channelId>
+  <title>Packing light</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=train3_fixt"/>
+  <author>
+   <name>Night Trains</name>
+   <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+  </author>
+  <published>2026-12-14T13:00:00+00:00</published>
+  <updated>2026-12-14T13:00:00+00:00</updated>
+  <media:group>
+   <media:title>Packing light</media:title>
+   <media:content url="https://www.youtube.com/v/train3_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/train3_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:train4_fixt</id>
+  <yt:videoId>train4_fixt</yt:videoId>
+  <yt:channelId>UCtrainFixture0000000000</yt:channelId>
+  <title>Station cafés, ranked</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=train4_fixt"/>
+  <author>
+   <name>Night Trains</name>
+   <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+  </author>
+  <published>2026-12-11T13:00:00+00:00</published>
+  <updated>2026-12-11T13:00:00+00:00</updated>
+  <media:group>
+   <media:title>Station cafés, ranked</media:title>
+   <media:content url="https://www.youtube.com/v/train4_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/train4_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:train5_fixt</id>
+  <yt:videoId>train5_fixt</yt:videoId>
+  <yt:channelId>UCtrainFixture0000000000</yt:channelId>
+  <title>Crossing the border at 3 am</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=train5_fixt"/>
+  <author>
+   <name>Night Trains</name>
+   <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+  </author>
+  <published>2026-12-08T13:00:00+00:00</published>
+  <updated>2026-12-08T13:00:00+00:00</updated>
+  <media:group>
+   <media:title>Crossing the border at 3 am</media:title>
+   <media:content url="https://www.youtube.com/v/train5_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/train5_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:train6_fixt</id>
+  <yt:videoId>train6_fixt</yt:videoId>
+  <yt:channelId>UCtrainFixture0000000000</yt:channelId>
+  <title>The quietest carriage</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=train6_fixt"/>
+  <author>
+   <name>Night Trains</name>
+   <uri>https://www.youtube.com/channel/UCtrainFixture0000000000</uri>
+  </author>
+  <published>2026-12-05T13:00:00+00:00</published>
+  <updated>2026-12-05T13:00:00+00:00</updated>
+  <media:group>
+   <media:title>The quietest carriage</media:title>
+   <media:content url="https://www.youtube.com/v/train6_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/train6_fixt/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Synthetic video for tests.</media:description>
+  </media:group>
+ </entry>
+</feed>
