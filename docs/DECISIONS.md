@@ -22,3 +22,4 @@ Every choice the builder makes that the brief and contract don't settle. Newest 
 | 16 | 2026-12-23 | Browser features in the core | Own XML parser or library; `DOMParser` | `DOMParser` | Strict XML errors and correct entities for free. It exists in every web view, Android included; only `src/core/feedParser.ts` and `channelResolver.ts` use it | Replace those two functions |
 | 17 | 2026-12-23 | Backup import and feeds | Load feeds of all channels; only new ones | Only channels that were not in the list | Same rule as adding; Refresh loads the rest | `importBackup` in `src/core/store.ts` |
 | 18 | 2026-12-23 | First version | 0.1.0; 1.0.0 | 1.0.0 | The brief calls it v1 | `package.json` |
+| 19 | 2026-12-25 | Release already created on the GitHub page | Fail; attach the installers to it | Attach, keeping the owner's title and text | It is the easiest way to make a tag, and the first release was made that way | `.github/workflows/release.yml` |

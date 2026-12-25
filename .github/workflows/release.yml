@@ -1,9 +1,12 @@
-# Push a tag such as v1.0.0 to build the installers and publish a GitHub Release.
+# Builds the installers and attaches them to a GitHub Release, for a tag such as v1.0.0. It works whether the tag
+# was pushed or created with a release on the GitHub page. "Run workflow" builds the chosen branch for the
+# version in package.json, for example to add missing installers to an existing release.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,9 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: The tag matches the version in package.json
+        if: github.event_name == 'push'
         run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
 
-  # All tests, the installers, the size limit and the Windows smoke test.
+  # All tests, the Windows and Linux installers, the size limit and the Windows smoke test.
   ci:
     needs: check
     uses: ./.github/workflows/ci.yml
@@ -30,9 +34,34 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with: { pattern: "installers-*", path: installers, merge-multiple: true }
-      - name: Create the release
+      - name: Attach the installers to the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls installers/*-setup.exe
-          gh release create "$GITHUB_REF_NAME" installers/* --title "YouTube Sorter $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+          tag="v$(node -p 'require("./package.json").version')"
+          # Creating a release on the GitHub page also starts this workflow, so it may be there already.
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --title "YouTube Sorter $tag" --notes-file CHANGELOG.md
+          fi
+          gh release upload "$tag" installers/* --clobber
+
+  # An extra: a missing or late Mac never holds back the Windows installer.
+  macos:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with: { name: macOS, os: macos-latest, bundles: dmg }
+
+  publish-macos:
+    needs: [macos, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: installers-macOS, path: installers }
+      - name: Attach the macOS installer to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$(node -p 'require("./package.json").version')" installers/* --clobber
