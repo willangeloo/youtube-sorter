@@ -19,6 +19,7 @@ Work with the owner's answers, not part of run 1. Contract: `docs/CONTRACT-v0.2.
 | test-writer | Interface tests | 67 tests, written before the interface; 65 passed on the first run, 2 differed on a button's name |
 | reviewer | Code and release path | No must-fix, 4 should-fix, 6 nits. Fixed, except that ticking a playlist off and on again moves the video to its top |
 | qa-tester | Running app | 1 must-fix: Show channel did nothing the second time. 1 should-fix and 4 minor |
+| qa-tester | Re-check of the fixes | All pass, nothing new |
 
 **Known issues:** below 360 px wide (for example 360 px at 150% zoom) three pages scroll sideways; the page behind an open menu scrolls with the wheel; Smart App Control blocks the unsigned installer, and the README does not say so yet (owner: not now).
 
