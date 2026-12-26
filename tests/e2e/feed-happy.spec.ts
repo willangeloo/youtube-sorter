@@ -12,7 +12,7 @@ const PIXEL = Buffer.from(
 test('Y-Y3-01 Y-Y3-03 choosing a category and refreshing shows its videos newest first', async ({ page }) => {
   const data: UserData = {
     ...emptyData(),
-    categories: [{ id: 'c-study', name: 'Study' }],
+    categories: [{ id: 'c-study', name: 'Study', color: 'teal', favourite: false }],
     channels: [
       { id: STUDY, title: 'Quiet Study Room', categoryIds: ['c-study'] },
       { id: SPORT, title: 'Harbour Football', categoryIds: [] },

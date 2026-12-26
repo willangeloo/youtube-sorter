@@ -2,7 +2,7 @@ import { expect, test, type Route } from '@playwright/test';
 import { emptyData } from '../../src/core/model';
 import { t } from '../../src/strings';
 import {
-  around, button, channelItem, checkbox, expectVideos, goTo, openApp, sample, STUDY, TITLE, videos, WORLD,
+  around, button, channelItem, checkbox, expectVideos, goTo, goToVideos, openApp, sample, STUDY, TITLE, videos, warningList, warnings, WORLD,
 } from './helpers';
 
 test('Y-Y3-04 Refresh shows progress until every channel has answered', async ({ page }) => {
@@ -24,10 +24,10 @@ test('Y-Y3-05 a failed channel is marked and keeps its videos; the others load',
   await page.route(`**/__yt/feeds/videos.xml?channel_id=${STUDY}`, (route) => route.fulfill({ status: 404, body: '' }));
   await openApp(page, sample());
   await button(page, t.feed.refresh).click();
-  await expect(page.getByRole('alert')).toContainText(t.feed.failed(1));
+  await expect(warnings(page, 1)).toBeVisible();
   await expect(button(page, TITLE.rain)).toBeVisible();
   await expect(button(page, 'Why the offside rule exists')).toBeVisible();
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   await expect(channelItem(page, TITLE.study)).toContainText(t.channels.failed.notFound);
   await expect(channelItem(page, TITLE.sport)).not.toContainText(t.channels.failed.notFound);
 });
@@ -40,7 +40,8 @@ test('Y-Y3-06 offline reload shows the last feed and when it was updated', async
   await expectVideos(page, titles);
   await expect(page.getByText(around(t.feed.lastUpdated))).toBeVisible();
   await button(page, t.feed.refresh).click();
-  await expect(page.getByRole('alert')).toContainText(t.feed.failed(2));
+  await warnings(page, 2).click();
+  await expect(warningList(page, 2).getByRole('listitem')).toHaveCount(2);
   await expectVideos(page, titles);
 });
 
@@ -68,7 +69,7 @@ test('Y-Y7-02 the setting shows Shorts with a badge', async ({ page }) => {
   await openApp(page, sample());
   await goTo(page, t.nav.settings);
   await checkbox(page, t.settings.showShorts).check();
-  await goTo(page, t.nav.all);
+  await goToVideos(page);
   await expect(videos(page)).toHaveCount(4);
   await expect(videos(page).filter({ hasText: TITLE.desk })).toContainText(t.feed.short);
   await expect(videos(page).getByText(t.feed.short, { exact: true })).toHaveCount(1);
@@ -76,7 +77,7 @@ test('Y-Y7-02 the setting shows Shorts with a badge', async ({ page }) => {
 
 test('Y-Y9-01 search filters the current view by title or channel name', async ({ page }) => {
   await openApp(page, sample());
-  const search = page.getByRole('searchbox', { name: t.feed.search });
+  const search = page.getByRole('searchbox', { name: t.feed.searchHome });
   await search.fill('NOTES');
   await expectVideos(page, [TITLE.notes]);
   await search.fill('harbour foot');

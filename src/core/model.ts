@@ -43,6 +43,9 @@ export interface SavedVideo extends Video {
   addedAt: string;
 }
 
+/** The id of the built-in playlist, which is kept in `UserData.watchLater`. */
+export const WATCH_LATER = 'watchLater';
+
 export interface Playlist {
   id: string;
   name: string;

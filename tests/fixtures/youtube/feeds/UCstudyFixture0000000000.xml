@@ -27,6 +27,10 @@
    <media:content url="https://www.youtube.com/v/study1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
    <media:thumbnail url="https://i1.ytimg.com/vi/study1_fixt/hqdefault.jpg" width="480" height="360"/>
    <media:description>Synthetic video for tests.</media:description>
+   <media:community>
+    <media:starRating count="1200" average="5.00" min="1" max="5"/>
+    <media:statistics views="3400000"/>
+   </media:community>
   </media:group>
  </entry>
  <entry>
@@ -46,6 +50,9 @@
    <media:content url="https://www.youtube.com/v/study2_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
    <media:thumbnail url="https://i1.ytimg.com/vi/study2_fixt/hqdefault.jpg" width="480" height="360"/>
    <media:description>Synthetic video for tests.</media:description>
+   <media:community>
+    <media:statistics views="999"/>
+   </media:community>
   </media:group>
  </entry>
  <entry>
@@ -65,6 +72,9 @@
    <media:content url="https://www.youtube.com/v/study3_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
    <media:thumbnail url="https://i1.ytimg.com/vi/study3_fixt/hqdefault.jpg" width="480" height="360"/>
    <media:description>Synthetic video for tests.</media:description>
+   <media:community>
+    <media:starRating count="45" average="5.00" min="1" max="5"/>
+   </media:community>
   </media:group>
  </entry>
  <entry>
@@ -84,6 +94,10 @@
    <media:content url="https://www.youtube.com/v/study4_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
    <media:thumbnail url="https://i1.ytimg.com/vi/study4_fixt/hqdefault.jpg" width="480" height="360"/>
    <media:description>Synthetic video for tests.</media:description>
+   <media:community>
+    <media:starRating count="7" average="5.00" min="1" max="5"/>
+    <media:statistics views="12abc"/>
+   </media:community>
   </media:group>
  </entry>
  <entry>

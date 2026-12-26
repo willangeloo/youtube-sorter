@@ -1,13 +1,16 @@
 import { readBackup, readFeedCache, readUserData, writeBackup } from './backup';
-import { checkCategoryName, deleteCategory, moveCategory, type NameProblem } from './categories';
+import { checkCategoryName, deleteCategory, moveCategory } from './categories';
 import { resolveChannel } from './channelResolver';
 import type { ViewItem } from './feed';
 import { parseFeed, type ParsedFeed } from './feedParser';
 import { limitHttp } from './limit';
 import {
-  emptyCache, emptyData, feedUrl, videoUrl, viewKey,
-  type CachedFeed, type FailReason, type FeedCache, type Settings, type UserData, type View,
+  COLORS, WATCH_LATER, emptyCache, emptyData, feedUrl, videoUrl, viewKey,
+  type CachedFeed, type Category, type Color, type FailReason, type FeedCache, type Layout, type SavedVideo,
+  type Settings, type Theme, type UserData, type View,
 } from './model';
+import type { NameProblem } from './names';
+import { checkPlaylistName } from './playlists';
 import type { FileName, Ports } from './ports';
 import { parseTakeout } from './takeout';
 
@@ -43,9 +46,9 @@ export class AppStore {
   private readonly locked = new Set<FileName>();
   private readonly unsaved = new Set<FileName>();
   private saving: Promise<void> | null = null;
-  private refreshing: Promise<void> | null = null;
-  /** Channels whose feed is being loaded. */
-  private readonly loading = new Map<string, Promise<boolean>>();
+  /** Channels whose feed is being loaded, and those already done since loading began. */
+  private readonly loading = new Map<string, Promise<void>>();
+  private readonly done = new Set<string>();
 
   constructor(ports: Ports, options: StoreOptions = {}) {
     this.ports = { ...ports, http: limitHttp(ports.http, MAX_REQUESTS) };
@@ -85,12 +88,8 @@ export class AppStore {
     const existing = this.state.data.channels.find((c) => c.id === id);
     if (existing) return { added: false, title: existing.title || title };
     this.change({ channels: [...this.state.data.channels, { id, title, categoryIds: [] }] });
-    if (feed) {
-      this.storeFeed(id, feed);
-      if (!this.state.cache.lastUpdated) this.changeCache({ lastUpdated: this.now().toISOString() });
-    } else {
-      await this.loadFeeds([id]);
-    }
+    if (feed) this.storeFeed(id, feed);
+    else await this.loadFeeds([id]);
     return { added: true, title };
   }
 
@@ -107,6 +106,7 @@ export class AppStore {
   }
 
   removeChannel(id: string): void {
+    this.done.delete(id);
     this.change({ channels: this.state.data.channels.filter((c) => c.id !== id) });
     this.changeCache({ feeds: Object.fromEntries(Object.entries(this.state.cache.feeds).filter(([key]) => key !== id)) });
   }
@@ -127,16 +127,28 @@ export class AppStore {
   /** Returns the problem, or null if it worked. */
   createCategory(name: string): NameProblem | null {
     const problem = checkCategoryName(this.state.data, name);
-    if (!problem) this.change({ categories: [...this.state.data.categories, { id: this.newId(), name: name.trim() }] });
+    const { categories } = this.state.data;
+    const color = COLORS[categories.length % COLORS.length] ?? COLORS[0];
+    if (!problem) this.change({ categories: [...categories, { id: this.newId(), name: name.trim(), color, favourite: false }] });
     return problem;
   }
 
   renameCategory(id: string, name: string): NameProblem | null {
     const problem = checkCategoryName(this.state.data, name, id);
-    if (!problem) {
-      this.change({ categories: this.state.data.categories.map((c) => (c.id === id ? { ...c, name: name.trim() } : c)) });
-    }
+    if (!problem) this.changeCategory(id, { name: name.trim() });
     return problem;
+  }
+
+  setFavourite(id: string, on: boolean): void {
+    this.changeCategory(id, { favourite: on });
+  }
+
+  setCategoryColor(id: string, color: Color): void {
+    this.changeCategory(id, { color });
+  }
+
+  private changeCategory(id: string, part: Partial<Category>): void {
+    this.change({ categories: this.state.data.categories.map((c) => (c.id === id ? { ...c, ...part } : c)) });
   }
 
   moveCategory(id: string, step: -1 | 1): void {
@@ -149,46 +161,38 @@ export class AppStore {
 
   // Feeds
 
-  /** Loads every channel's feed, or joins the refresh that is running. Resolves when all are done; never rejects. */
-  refresh(): Promise<void> {
-    // Set before anything is announced, so a listener that refreshes joins this one.
-    this.refreshing ??= Promise.resolve()
-      .then(() => this.refreshAll())
-      .finally(() => (this.refreshing = null));
-    return this.refreshing;
+  /**
+   * Loads the feeds of these channels, or of all. Channels that are loading, or were already loaded since loading
+   * began, are not requested again. Resolves when all are done; never rejects.
+   */
+  refresh(channelIds = this.state.data.channels.map((c) => c.id)): Promise<void> {
+    return this.loadFeeds(channelIds.filter((id) => !this.done.has(id)));
   }
 
-  private async refreshAll(): Promise<void> {
-    const loaded = await this.loadFeeds(this.state.data.channels.map((c) => c.id));
-    if (loaded) this.changeCache({ lastUpdated: this.now().toISOString() });
-  }
-
-  /** Resolves to true if at least one feed loaded. Channels already loading are not requested again. */
-  private async loadFeeds(ids: string[]): Promise<boolean> {
-    const fresh = ids.filter((id) => !this.loading.has(id));
-    if (fresh.length > 0) {
+  private async loadFeeds(ids: string[]): Promise<void> {
+    const fresh = new Set(ids.filter((id) => !this.loading.has(id)));
+    if (fresh.size > 0) {
+      // Before anything is announced, so a listener that refreshes joins this.
+      for (const id of fresh) this.loading.set(id, this.loadFeed(id));
       const { done, total } = this.state.progress ?? { done: 0, total: 0 };
-      this.set({ progress: { done, total: total + fresh.length } });
+      this.set({ progress: { done, total: total + fresh.size } });
     }
-    for (const id of fresh) this.loading.set(id, this.loadFeed(id));
-    const results = await Promise.all(ids.map((id) => this.loading.get(id)));
-    const any = results.includes(true);
-    if (any && !this.state.cache.lastUpdated) this.changeCache({ lastUpdated: this.now().toISOString() });
-    return any;
+    await Promise.all(ids.map((id) => this.loading.get(id)));
   }
 
-  private async loadFeed(id: string): Promise<boolean> {
+  private async loadFeed(id: string): Promise<void> {
     const result = await this.requestFeed(id);
-    this.loading.delete(id);
     if (typeof result === 'string') {
-      const videos = this.state.cache.feeds[id]?.videos ?? [];
-      this.setFeed(id, { videos, failed: result });
+      const { videos, updated } = this.state.cache.feeds[id] ?? { videos: [], updated: null };
+      this.setFeed(id, { videos, updated, failed: result });
     } else {
       this.storeFeed(id, result);
     }
+    this.loading.delete(id);
+    this.done.add(id);
+    if (this.loading.size === 0) this.done.clear();
     const { done, total } = this.state.progress ?? { done: 0, total: 0 };
     this.set({ progress: this.loading.size === 0 ? null : { done: done + 1, total } });
-    return typeof result !== 'string';
   }
 
   private async requestFeed(id: string): Promise<ParsedFeed | FailReason> {
@@ -207,7 +211,7 @@ export class AppStore {
   }
 
   private storeFeed(id: string, feed: ParsedFeed): void {
-    this.setFeed(id, { videos: feed.videos, failed: null });
+    this.setFeed(id, { videos: feed.videos, failed: null, updated: this.now().toISOString() });
     const channel = this.state.data.channels.find((c) => c.id === id);
     if (channel && feed.title && channel.title !== feed.title) {
       this.change({ channels: this.state.data.channels.map((c) => (c === channel ? { ...c, title: feed.title } : c)) });
@@ -229,30 +233,66 @@ export class AppStore {
     if (this.state.data.settings.markWatchedOnOpen) this.setWatched(id, true);
   }
 
-  toggleWatchLater(item: ViewItem): void {
-    const { watchLater } = this.state.data;
-    const others = watchLater.filter((v) => v.id !== item.id);
-    if (others.length < watchLater.length) {
-      this.change({ watchLater: others });
-      return;
-    }
-    const { id, channelId, title, published, isShort, channelTitle, thumbnail } = item;
-    const addedAt = this.now().toISOString();
-    this.change({
-      watchLater: [{ id, channelId, title, published, isShort, channelTitle, thumbnail, url: videoUrl(id), addedAt }, ...others],
-    });
-  }
-
   setWatched(videoId: string, watched: boolean): void {
     const others = this.state.data.watched.filter((id) => id !== videoId);
     this.change({ watched: watched ? [...others, videoId] : others });
   }
 
+  // Playlists. The id of Watch later is WATCH_LATER.
+
+  /** Returns the problem, or null if it worked. `first` is put in the new playlist. */
+  createPlaylist(name: string, first?: ViewItem): NameProblem | null {
+    const problem = checkPlaylistName(this.state.data, name);
+    const videos = first ? [this.toSaved(first)] : [];
+    if (!problem) this.change({ playlists: [...this.state.data.playlists, { id: this.newId(), name: name.trim(), videos }] });
+    return problem;
+  }
+
+  renamePlaylist(id: string, name: string): NameProblem | null {
+    const problem = checkPlaylistName(this.state.data, name, id);
+    if (!problem) {
+      this.change({ playlists: this.state.data.playlists.map((p) => (p.id === id ? { ...p, name: name.trim() } : p)) });
+    }
+    return problem;
+  }
+
+  deletePlaylist(id: string): void {
+    const { playlists, settings } = this.state.data;
+    const key = viewKey({ kind: 'playlist', id });
+    this.change({
+      playlists: playlists.filter((p) => p.id !== id),
+      settings: { ...settings, hideWatchedIn: settings.hideWatchedIn.filter((k) => k !== key) },
+    });
+  }
+
+  setInPlaylist(id: string, item: ViewItem, on: boolean): void {
+    const edit = (videos: SavedVideo[]) => {
+      if (videos.some((v) => v.id === item.id) === on) return videos;
+      return on ? [this.toSaved(item), ...videos] : videos.filter((v) => v.id !== item.id);
+    };
+    const { watchLater, playlists } = this.state.data;
+    if (id === WATCH_LATER) this.change({ watchLater: edit(watchLater) });
+    else this.change({ playlists: playlists.map((p) => (p.id === id ? { ...p, videos: edit(p.videos) } : p)) });
+  }
+
+  private toSaved({ id, channelId, title, published, isShort, views, likes, channelTitle, thumbnail }: ViewItem): SavedVideo {
+    const addedAt = this.now().toISOString();
+    return { id, channelId, title, published, isShort, views, likes, channelTitle, thumbnail, url: videoUrl(id), addedAt };
+  }
+
   // Settings
 
   setHideWatched(view: View, hide: boolean): void {
-    const others = this.state.data.settings.showWatchedIn.filter((key) => key !== viewKey(view));
-    this.changeSettings({ showWatchedIn: hide ? others : [...others, viewKey(view)] });
+    const others = this.state.data.settings.hideWatchedIn.filter((key) => key !== viewKey(view));
+    this.changeSettings({ hideWatchedIn: hide ? [...others, viewKey(view)] : others });
+  }
+
+  setTheme(theme: Theme): void {
+    this.changeSettings({ theme });
+  }
+
+  setLayout(layout: Layout): void {
+    this.changeSettings({ layout });
   }
 
   setShowShorts(on: boolean): void {

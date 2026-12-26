@@ -6,6 +6,8 @@ const server = spawn('npx', ['vite', 'preview', '--mode', 'demo', '--outDir', 'd
 await new Promise((resolve) => server.stdout.on('data', (d) => String(d).includes('1422') && resolve()));
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+// Another folder can be given, to look at them first.
+const folder = process.argv[2] ?? 'docs/screenshots';
 const HUES = [195, 30, 150, 265, 350, 90];
 async function open(options) {
   const page = await browser.newPage({ deviceScaleFactor: 2, baseURL: 'http://localhost:1422', ...options });
@@ -25,38 +27,46 @@ async function open(options) {
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
 const page = await open({ viewport: { width: 1180, height: 760 } });
-await button(page, 'Categories').click();
+await button(page, 'Manage categories').click();
 for (const name of ['Study', 'Chill', 'Sports', 'Games']) {
   await page.getByLabel('New category').fill(name);
   await button(page, 'Create').click();
+  await button(page, `Favourite: ${name}`).click();
 }
-await button(page, 'Channels').click();
+await button(page, 'All').click();
 await page.locator('input[type=file]').setInputFiles('tests/fixtures/subscriptions.csv');
 await page.getByRole('status').filter({ hasText: 'added' }).waitFor();
 const assign = async (channel, names) => {
   await button(page, `Categories: ${channel}`).click();
-  const group = page.getByRole('group', { name: `Categories: ${channel}` });
-  for (const name of names) await group.getByLabel(name, { exact: true }).check();
-  if (channel !== 'Slow Kitchen') await button(page, `Categories: ${channel}`).click();
+  for (const name of names) await page.getByRole('dialog').getByLabel(name, { exact: true }).check();
+  if (channel !== 'Slow Kitchen') await page.keyboard.press('Escape');
 };
 await assign('Quiet Study Room', ['Study', 'Chill']);
 await assign('Night Trains', ['Chill']);
 await assign('Harbour Football', ['Sports']);
 await assign('Pixel Garden', ['Games', 'Chill']);
 await assign('Slow Kitchen', ['Chill']);
-await page.screenshot({ path: 'docs/screenshots/channels.png' });
-await button(page, 'Chill').click();
-await button(page, 'Watch later: Bread with three ingredients').click();
+await page.screenshot({ path: `${folder}/channels.png` });
+await page.keyboard.press('Escape');
+await button(page, 'Home').click();
+await button(page.getByRole('group'), 'Chill').click();
+await button(page, 'More: Bread with three ingredients').click();
+const menu = page.getByRole('dialog');
+await menu.getByLabel('New playlist').fill('Weekend cooking');
+await button(menu, 'Create').click();
+await menu.getByLabel('Watch later').check();
+await page.keyboard.press('Escape');
 await page.mouse.move(0, 0);
 await page.waitForLoadState('networkidle');
-await page.screenshot({ path: 'docs/screenshots/feed.png' });
+await page.screenshot({ path: `${folder}/feed.png` });
 
 const state = await page.evaluate(() => ({ ...localStorage }));
 const narrow = await open({ viewport: { width: 380, height: 760 }, colorScheme: 'dark' });
 await narrow.evaluate((s) => Object.assign(localStorage, s), state);
 await narrow.reload();
+await button(narrow, 'List').click();
 await narrow.waitForLoadState('networkidle');
-await narrow.screenshot({ path: 'docs/screenshots/narrow-dark.png' });
+await narrow.screenshot({ path: `${folder}/narrow-dark.png` });
 
 await browser.close();
 process.kill(-server.pid);
