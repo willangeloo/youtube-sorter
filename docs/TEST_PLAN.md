@@ -68,3 +68,51 @@ Texts come from `src/strings/en.ts`; tests import `t` instead of repeating them.
 - **Confirmations:** a modal `dialog` named by its question, with "Cancel" (focused first) and the confirm button. Notices are `alert`s with a "Dismiss" button.
 
 The demo build keeps its files in `localStorage` under `youtube-sorter:data` and `youtube-sorter:cache` (bad copies: `youtube-sorter:<file>.bad`), reads YouTube through `/__yt/<path>` (served from `tests/fixtures/youtube`, overridable with `page.route`), and opens videos with `window.open`.
+
+## v0.2.0 (`docs/CONTRACT-v0.2.md`)
+
+| Id | Proof |
+|---|---|
+| V-R-01 | unit: `refresh(ids)` asks only for those; e2e: requests seen on Home with a favourite selected and on a category page |
+| V-R-02 | unit: `refresh()`; e2e: Refresh all in Settings |
+| V-R-03 | unit: overlapping refreshes of different sets |
+| V-R-04 | unit: `lastUpdated` per view; e2e: line after refreshing one category |
+| V-C-01 | e2e: tags in the channel line |
+| V-C-02 | unit: `sortedCategories` order and filter; e2e: drop-down in the channel list and in the video menu |
+| V-C-03 | unit: `setFavourite`; e2e: button appears and disappears on Home |
+| V-C-04 | unit: default colour, change, contrast of every colour in `style.css`; e2e: tag, Home button and left bar |
+| V-L-01, V-L-02 | e2e: order of the left bar; the switch |
+| V-H-01 | e2e |
+| V-H-02 | unit: union, once, order; e2e: two buttons |
+| V-H-03 | unit: `findChannels`, `selectView`; e2e |
+| V-H-04 | unit: default, per view; e2e |
+| V-W-01, V-W-02 | e2e: number, name and reason, Show channel, gone after a good refresh |
+| V-V-01 | unit: parser and `shortCount`; e2e: shown, left out when missing |
+| V-V-02 | e2e: switch and reload |
+| V-V-03 | e2e: every action, by mouse and keyboard, focus after closing |
+| V-P-01 | unit: names and rules; e2e |
+| V-P-02 | unit: after refresh, removal, reopen |
+| V-P-03 | unit: order; e2e |
+| V-S-01 | e2e: three choices, reload, system change |
+| V-D-01 | unit: 1.0.0 files in `tests/fixtures/v1/` |
+| V-D-02 | unit: round trip and backup; e2e: reload |
+
+### Names agreed before the code
+
+**Core**
+- `feed.ts`: `viewChannels(data, view): Channel[]`; `findChannels(data, view, search): Channel[]` (empty search finds none; sorted by title); `lastUpdated(data, cache, view): string | null`, the oldest load time among the view's channels, leaving out failed ones unless all failed; `hidesWatched`, `selectView` as before. `ViewItem` has `views` and `likes`, and no `inWatchLater`. A saved video uses newer numbers from the feed cache when there are any. An unknown id or a category that no longer exists gives an empty view.
+- `categories.ts`: `sortedCategories(data, filter = ''): Category[]`, alphabetical, ignoring case and accents.
+- `playlists.ts`: `checkPlaylistName(data, name, ownId?)`; `playlistsWith(data, videoId): string[]` (ids; `'watchLater'` for Watch later).
+- `shortCount.ts`: `shortCount(n, locale): string` (999, 1.2K, 3.4M).
+- `AppStore`: `refresh(channelIds?)`; `setFavourite(id, on)`; `setCategoryColor(id, color)`; `createPlaylist(name, first?: ViewItem)`, `renamePlaylist(id, name)` (both return the problem or null); `deletePlaylist(id)`; `setInPlaylist(id, item, on)` with `'watchLater'` for Watch later, replacing `toggleWatchLater`; `setTheme`, `setLayout`. A new category gets `COLORS[number of categories % 9]` and is no favourite.
+- Reading a version 1 file gives colours by position, no favourites, no playlists, hide watched off everywhere, theme `system`, layout `cards`, `views` and `likes` null, and `updated` = the old `lastUpdated` for feeds that did not fail (otherwise null).
+
+**Interface** (role and accessible name; texts from `src/strings/en.ts`)
+- Left bar: headings (level 2) Categories, Playlists, Channels; buttons with the names in `t.nav`. The page heading (level 1) is the name, except `t.headings`.
+- Home: search box `t.feed.searchHome`; group `t.feed.favourites` with a button per favourite, `aria-pressed`; found channels are buttons in a list `t.feed.foundChannels`.
+- Feed: group `t.feed.layout` with buttons Cards and List, `aria-pressed`. A video's menu button is `More: <title>`; the menu is a dialog named after the video's title, with a group Playlists (checkboxes Watch later and each playlist, text box New playlist, button Create), a group `t.menu.categories(channel)` and a Close button. Escape also closes it. Focus returns to the menu button, or to the video that took its place.
+- Category drop-down: button `Categories: <channel>` opens a dialog with the same name, holding a search box `t.categories.filter`, a checkbox per category and Close. The group in the video menu has the same search box and checkboxes.
+- Warnings: button `t.warnings.title(n)` with `aria-expanded`, opening a list with the same name. Warnings about the user's own data (damaged file, failed save) open it by themselves; channel warnings do not.
+- Channels: group `t.tabs.label` with buttons Channels and Videos, `aria-pressed`; Channels first. Show channel opens All → Channels with the search box holding the channel's name.
+- Categories page: checkbox-like button `Favourite: <name>` with `aria-pressed`. Playlists page: like the Categories page, without moving and favourites.
+- Colours: `data-color="<color>"` on tags, Home buttons and left bar lines. Settings: a select per category, named after it, in a group `t.settings.categoryColors`; the theme is a select named Theme. The page's root has `data-theme="light"` or `"dark"`.
