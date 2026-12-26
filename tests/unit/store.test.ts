@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ViewItem } from '../../src/core/feed';
-import { hidesWatched } from '../../src/core/feed';
+import { hidesWatched, lastUpdated, selectView } from '../../src/core/feed';
+import { checkPlaylistName, playlistsWith } from '../../src/core/playlists';
 import { emptyCache, emptyData, feedUrl, thumbnailUrl, videoUrl, type UserData, type View } from '../../src/core/model';
 import { AppStore, type State } from '../../src/core/store';
 import { COOK, GAMES, SPORT, STUDY, TRAIN, WORLD, fakePorts, fixture } from './helpers';
@@ -36,9 +37,12 @@ function item(store: AppStore, channelId: string, index = 0): ViewItem {
     channelTitle: `title ${channelId}`,
     thumbnail: thumbnailUrl(video.id),
     watched: false,
-    inWatchLater: store.state.data.watchLater.some((v) => v.id === video.id),
   };
 }
+
+const updated = (store: AppStore, view: View = { kind: 'all' }) => lastUpdated(store.state.data, store.state.cache, view);
+
+const later = (store: AppStore, video: ViewItem, on = true) => store.setInPlaylist('watchLater', video, on);
 
 describe('refresh', () => {
   it('Y-Y3-04 fetches every feed, 6 at a time, and reports progress', async () => {
@@ -98,18 +102,22 @@ describe('refresh', () => {
     await store.refresh();
     const reasons = { [STUDY]: 'notFound', [SPORT]: 'network', [GAMES]: 'badFeed', [WORLD]: 'network', [COOK]: 'badFeed' };
     for (const [id, failed] of Object.entries(reasons)) {
-      expect(store.state.cache.feeds[id]).toEqual({ videos: before[id]?.videos, failed });
+      expect(store.state.cache.feeds[id]).toEqual({ videos: before[id]?.videos, failed, updated: '2026-12-23T10:00:00.000Z' });
     }
-    expect(store.state.cache.feeds[TRAIN]).toEqual({ videos: before[TRAIN]?.videos, failed: null });
-    expect(store.state.cache.lastUpdated).toBe('2026-12-24T10:00:00.000Z');
+    expect(store.state.cache.feeds[TRAIN]).toEqual({
+      videos: before[TRAIN]?.videos,
+      failed: null,
+      updated: '2026-12-24T10:00:00.000Z',
+    });
+    expect(updated(store)).toBe('2026-12-24T10:00:00.000Z');
   });
 
   it('Y-Y3-05 marks a channel that never loaded and clears the mark when it works', async () => {
     const { store, answers } = await open([STUDY]);
     answers.set(feedUrl(STUDY), new Error('timeout'));
     await expect(store.refresh()).resolves.toBeUndefined();
-    expect(store.state.cache.feeds[STUDY]).toEqual({ videos: [], failed: 'network' });
-    expect(store.state.cache.lastUpdated).toBeNull();
+    expect(store.state.cache.feeds[STUDY]).toEqual({ videos: [], failed: 'network', updated: null });
+    expect(updated(store)).toBeNull();
     answers.clear();
     await store.refresh();
     expect(store.state.cache.feeds[STUDY]?.failed).toBeNull();
@@ -120,14 +128,14 @@ describe('refresh', () => {
     const fake = await open();
     await fake.store.refresh();
     const { cache } = fake.store.state;
-    expect(cache.lastUpdated).toBe('2026-12-23T10:00:00.000Z');
+    expect(updated(fake.store)).toBe('2026-12-23T10:00:00.000Z');
     fake.control.offline = true;
     fake.requests.length = 0;
     const again = await reopen(fake, fake.store);
     expect(fake.requests).toEqual([]);
     expect(again.state.cache).toEqual(cache);
     await again.refresh();
-    expect(again.state.cache.lastUpdated).toBe(cache.lastUpdated);
+    expect(updated(again)).toBe('2026-12-23T10:00:00.000Z');
     expect(again.state.cache.feeds[STUDY]?.videos).toEqual(cache.feeds[STUDY]?.videos);
   });
 
@@ -144,7 +152,7 @@ describe('removing a channel', () => {
     const fake = await open();
     const { store } = fake;
     await store.refresh();
-    store.toggleWatchLater(item(store, STUDY));
+    later(store, item(store, STUDY));
     store.removeChannel(STUDY);
     const again = await reopen(fake, store);
     for (const { state } of [store, again]) {
@@ -190,8 +198,9 @@ describe('Watch later', () => {
   it('Y-Y5-01 adds and removes a video with one call', async () => {
     const { store } = await open();
     await store.refresh();
-    store.toggleWatchLater(item(store, STUDY));
     const first = item(store, STUDY);
+    later(store, first);
+    later(store, first);
     expect(store.state.data.watchLater).toEqual([
       {
         ...store.state.cache.feeds[STUDY]?.videos[0],
@@ -201,16 +210,16 @@ describe('Watch later', () => {
         addedAt: '2026-12-23T10:00:00.000Z',
       },
     ]);
-    store.toggleWatchLater(first);
+    later(store, first, false);
     expect(store.state.data.watchLater).toEqual([]);
   });
 
   it('Y-Y5-01 removes only the chosen video', async () => {
     const { store } = await open();
     await store.refresh();
-    store.toggleWatchLater(item(store, STUDY, 0));
-    store.toggleWatchLater(item(store, STUDY, 1));
-    store.toggleWatchLater(item(store, STUDY, 0));
+    later(store, item(store, STUDY, 0));
+    later(store, item(store, STUDY, 1));
+    later(store, item(store, STUDY, 0), false);
     expect(store.state.data.watchLater.map((v) => v.id)).toEqual([item(store, STUDY, 1).id]);
   });
 
@@ -219,7 +228,7 @@ describe('Watch later', () => {
     const { store, answers } = fake;
     await store.refresh();
     const chosen = item(store, STUDY);
-    store.toggleWatchLater(chosen);
+    later(store, chosen);
     const entry = structuredClone(store.state.data.watchLater);
     const without = fixture(`youtube/feeds/${STUDY}.xml`).replace(/<entry>[\s\S]*?<\/entry>/, '');
     answers.set(feedUrl(STUDY), { status: 200, body: without });
@@ -244,20 +253,26 @@ describe('watched', () => {
     expect(again.state.data.watched).toEqual(['study2_fixt']);
   });
 
-  it('Y-Y6-02 hides watched by default and remembers the choice per view', async () => {
+  it('V-H-04 is off by default and remembered per view', async () => {
     const fake = await open();
     const all: View = { kind: 'all' };
     const category: View = { kind: 'category', id: 'a' };
-    const others: View[] = [{ kind: 'category', id: 'b' }, { kind: 'uncategorised' }, { kind: 'watchLater' }];
-    for (const view of [all, category, ...others]) expect(hidesWatched(fake.store.state.data, view)).toBe(true);
-    fake.store.setHideWatched(category, false);
-    fake.store.setHideWatched(category, false);
+    const others: View[] = [
+      { kind: 'home', categoryIds: [] },
+      { kind: 'category', id: 'b' },
+      { kind: 'uncategorised' },
+      { kind: 'watchLater' },
+      { kind: 'playlist', id: 'p' },
+    ];
+    for (const view of [all, category, ...others]) expect(hidesWatched(fake.store.state.data, view)).toBe(false);
+    fake.store.setHideWatched(category, true);
+    fake.store.setHideWatched(category, true);
     const again = await reopen(fake, fake.store);
-    expect(hidesWatched(again.state.data, category)).toBe(false);
-    for (const view of [all, ...others]) expect(hidesWatched(again.state.data, view)).toBe(true);
-    again.setHideWatched(category, true);
     expect(hidesWatched(again.state.data, category)).toBe(true);
-    expect(again.state.data.settings.showWatchedIn).toEqual([]);
+    for (const view of [all, ...others]) expect(hidesWatched(again.state.data, view)).toBe(false);
+    again.setHideWatched(category, false);
+    expect(hidesWatched(again.state.data, category)).toBe(false);
+    expect(again.state.data.settings.hideWatchedIn).toEqual([]);
   });
 });
 
@@ -269,9 +284,9 @@ describe('storage', () => {
     store.createCategory('Focus');
     const id = store.state.data.categories[0]?.id ?? '';
     store.setChannelCategory(STUDY, id, true);
-    store.toggleWatchLater(item(store, SPORT));
+    later(store, item(store, SPORT));
     store.setWatched('study1_fixt', true);
-    store.setHideWatched({ kind: 'all' }, false);
+    store.setHideWatched({ kind: 'all' }, true);
     store.setShowShorts(true);
     store.setMarkWatchedOnOpen(true);
     const { data, cache } = store.state;
@@ -366,5 +381,231 @@ describe('storage', () => {
     expect(store.state.cache).toEqual(emptyCache());
     expect(store.state.notices).toEqual([{ code: 'badFile', file: 'cache', copy: '/data/cache.bad.json' }]);
     expect(files.has('data.bad')).toBe(false);
+  });
+});
+
+/** Answers only when told to, so refreshes can overlap. */
+function held() {
+  const fake = fakePorts();
+  const asked: string[] = [];
+  const waiting = new Map<string, () => void>();
+  fake.ports.http.getText = (url) => {
+    const id = new URL(url).searchParams.get('channel_id') ?? '';
+    asked.push(id);
+    return new Promise((resolve) => waiting.set(id, () => resolve({ status: 200, body: fixture(`youtube/feeds/${id}.xml`) })));
+  };
+  const answer = async (id: string) => {
+    await vi.waitFor(() => expect(waiting.has(id)).toBe(true));
+    waiting.get(id)?.();
+    waiting.delete(id);
+  };
+  return { fake, asked, answer };
+}
+
+describe('refreshing part of the channels', () => {
+  it('V-R-01 asks only for the channels given', async () => {
+    const { store, requests } = await open(ALL);
+    await store.refresh([SPORT, COOK]);
+    expect([...requests].sort()).toEqual([feedUrl(SPORT), feedUrl(COOK)].sort());
+    expect(Object.keys(store.state.cache.feeds).sort()).toEqual([SPORT, COOK].sort());
+  });
+
+  it('V-R-01 asks for nothing for an empty list', async () => {
+    const { store, requests } = await open(ALL);
+    await store.refresh([]);
+    expect(requests).toEqual([]);
+    expect(store.state.progress).toBeNull();
+  });
+
+  it('V-R-02 asks for every channel without a list', async () => {
+    const { store, requests } = await open(ALL);
+    await store.refresh([SPORT]);
+    requests.length = 0;
+    await store.refresh();
+    expect([...requests].sort()).toEqual(ALL.map(feedUrl).sort());
+  });
+
+  it('V-R-03 overlapping refreshes never ask twice for a channel loading or loaded in the run', async () => {
+    const { fake, asked, answer } = held();
+    const { store } = await open(ALL, fake);
+    const first = store.refresh([STUDY, SPORT]);
+    await answer(STUDY);
+    await vi.waitFor(() => expect(store.state.cache.feeds[STUDY]).toBeDefined());
+    const second = store.refresh([STUDY, SPORT, GAMES]);
+    await answer(SPORT);
+    await answer(GAMES);
+    await Promise.all([first, second]);
+    expect([...asked].sort()).toEqual([STUDY, SPORT, GAMES].sort());
+    expect(store.state.cache.feeds[GAMES]).toBeDefined();
+    expect(store.state.progress).toBeNull();
+
+    const next = store.refresh([STUDY]);
+    await answer(STUDY);
+    await next;
+    expect(asked.filter((id) => id === STUDY)).toHaveLength(2);
+  });
+
+  it('V-R-01 V-R-03 covers() tells whether a refresh of these channels would ask for anything', async () => {
+    const { fake, answer } = held();
+    const { store } = await open(ALL, fake);
+    expect(store.covers([STUDY])).toBe(false);
+    const run = store.refresh([STUDY, SPORT]);
+    await answer(STUDY);
+    await vi.waitFor(() => expect(store.state.cache.feeds[STUDY]).toBeDefined());
+    expect(store.covers([STUDY, SPORT])).toBe(true);
+    expect(store.covers([STUDY, GAMES])).toBe(false);
+    await answer(SPORT);
+    await run;
+    expect(store.covers([STUDY])).toBe(false);
+  });
+
+  it('V-R-04 refreshing some channels does not make the others look fresh', async () => {
+    const { store, at } = await open();
+    await store.refresh();
+    at('2026-12-24T10:00:00.000Z');
+    await store.refresh([STUDY]);
+    expect(store.state.cache.feeds[STUDY]?.updated).toBe('2026-12-24T10:00:00.000Z');
+    expect(store.state.cache.feeds[SPORT]?.updated).toBe('2026-12-23T10:00:00.000Z');
+    expect(updated(store)).toBe('2026-12-23T10:00:00.000Z');
+  });
+});
+
+describe('opening a video', () => {
+  it('Y-Y4-01 V-W-01 a browser that does not open becomes a warning, which goes when it works again', async () => {
+    const fake = fakePorts();
+    const { open: works } = fake.ports.links;
+    fake.ports.links.open = () => Promise.reject(new Error('no browser'));
+    const store = new AppStore(fake.ports);
+    await store.init();
+    store.setMarkWatchedOnOpen(true);
+    await store.openVideo('study1_fixt');
+    expect(store.state.notices).toEqual([{ code: 'openFailed' }]);
+    expect(store.state.data.watched).toEqual([]);
+    fake.ports.links.open = works;
+    await store.openVideo('study1_fixt');
+    expect(store.state.notices).toEqual([]);
+  });
+});
+
+describe('playlists', () => {
+  const names = (store: AppStore) => store.state.data.playlists.map((p) => p.name);
+  const idOf = (store: AppStore, index = 0) => store.state.data.playlists[index]?.id ?? '';
+  const videos = (store: AppStore, id: string) =>
+    selectView(store.state.data, store.state.cache, { kind: 'playlist', id }).items.map((v) => v.id);
+
+  it('V-P-01 creates, renames and deletes, and saves it', async () => {
+    const fake = await open();
+    await fake.store.refresh();
+    expect(fake.store.createPlaylist('  Music  ')).toBeNull();
+    expect(fake.store.createPlaylist('Films', item(fake.store, STUDY))).toBeNull();
+    expect(names(fake.store)).toEqual(['Music', 'Films']);
+    expect(videos(fake.store, idOf(fake.store, 1))).toEqual(['study1_fixt']);
+    expect(fake.store.renamePlaylist(idOf(fake.store), 'Songs')).toBeNull();
+    fake.store.deletePlaylist(idOf(fake.store, 1));
+    const again = await reopen(fake, fake.store);
+    expect(names(again)).toEqual(['Songs']);
+  });
+
+  it.each([
+    ['x'.repeat(50), false, null],
+    ['🎵'.repeat(50), false, null],
+    ['', false, 'length'],
+    ['   ', false, 'length'],
+    ['x'.repeat(51), false, 'length'],
+    [' mUSIC ', false, 'duplicate'],
+    ['music', true, null],
+    ['watch LATER', false, 'duplicate'],
+    ['Watch later', true, 'duplicate'],
+  ])('V-P-01 checks the name %j (renaming itself: %s): %s', (name, renaming, problem) => {
+    const data = { ...emptyData(), playlists: [{ id: 'p', name: 'Music', videos: [] }] };
+    expect(checkPlaylistName(data, name, renaming ? 'p' : undefined)).toBe(problem);
+  });
+
+  it('V-P-01 refuses a bad name in the store and changes nothing', async () => {
+    const { store } = await open();
+    store.createPlaylist('Music');
+    expect(store.createPlaylist('MUSIC')).toBe('duplicate');
+    expect(store.renamePlaylist(idOf(store), ' ')).toBe('length');
+    store.deletePlaylist('nope');
+    expect(names(store)).toEqual(['Music']);
+  });
+
+  it('V-P-02 keeps videos after they leave the feed, their channel is removed and the app reopens', async () => {
+    const fake = await open();
+    const { store, answers } = fake;
+    await store.refresh();
+    store.createPlaylist('Music', item(store, STUDY));
+    store.setInPlaylist(idOf(store), item(store, SPORT), true);
+    const entry = structuredClone(store.state.data.playlists);
+    expect(entry[0]?.videos).toHaveLength(2);
+    expect(entry[0]?.videos.find((v) => v.id === 'study1_fixt')).toMatchObject({
+      channelTitle: `title ${STUDY}`,
+      thumbnail: thumbnailUrl('study1_fixt'),
+      url: videoUrl('study1_fixt'),
+    });
+    answers.set(feedUrl(STUDY), { status: 200, body: fixture(`youtube/feeds/${STUDY}.xml`).replace(/<entry>[\s\S]*?<\/entry>/, '') });
+    await store.refresh();
+    store.removeChannel(SPORT);
+    const again = await reopen(fake, store);
+    expect(again.state.data.playlists).toEqual(entry);
+    expect(videos(again, idOf(again))).toHaveLength(2);
+  });
+
+  it('V-P-02 shows newer numbers from the feed for a saved video, and keeps the saved ones otherwise', async () => {
+    const { store } = await open();
+    await store.refresh();
+    store.createPlaylist('Music', { ...item(store, STUDY), views: 1, likes: 2 });
+    const view: View = { kind: 'playlist', id: idOf(store) };
+    expect(selectView(store.state.data, store.state.cache, view).items[0]).toMatchObject({ views: 3400000, likes: 1200 });
+    expect(selectView(store.state.data, emptyCache(), view).items[0]).toMatchObject({ views: 1, likes: 2 });
+  });
+
+  it('V-P-02 puts a video in several lists, once each, and takes it out', async () => {
+    const { store } = await open();
+    await store.refresh();
+    const video = item(store, STUDY);
+    store.createPlaylist('Music', video);
+    store.setInPlaylist(idOf(store), video, true);
+    later(store, video);
+    expect(playlistsWith(store.state.data, video.id).sort()).toEqual([idOf(store), 'watchLater'].sort());
+    expect(store.state.data.playlists[0]?.videos).toHaveLength(1);
+    store.setInPlaylist(idOf(store), video, false);
+    store.setInPlaylist('nope', video, true);
+    expect(playlistsWith(store.state.data, video.id)).toEqual(['watchLater']);
+  });
+
+  it('V-P-03 shows each playlist on its own, last added first', async () => {
+    const { store, at } = await open();
+    await store.refresh();
+    const [newer, older] = [item(store, STUDY, 0), item(store, STUDY, 1)];
+    store.createPlaylist('Music', newer);
+    at('2026-12-24T10:00:00.000Z');
+    store.setInPlaylist(idOf(store), older, true);
+    store.createPlaylist('Films');
+    expect(videos(store, idOf(store))).toEqual([older.id, newer.id]);
+    expect(videos(store, idOf(store, 1))).toEqual([]);
+    expect(videos(store, 'nope')).toEqual([]);
+  });
+});
+
+describe('what the new settings keep', () => {
+  it('V-D-02 keeps playlists, favourites, colours, theme and layout after a restart', async () => {
+    const fake = await open();
+    const { store } = fake;
+    await store.refresh();
+    store.createCategory('Focus');
+    const id = store.state.data.categories[0]?.id ?? '';
+    store.setFavourite(id, true);
+    store.setCategoryColor(id, 'brown');
+    store.createPlaylist('Music', item(store, STUDY));
+    store.setTheme('dark');
+    store.setLayout('list');
+    const { data } = store.state;
+    const again = await reopen(fake, store);
+    expect(again.state.data).toEqual(data);
+    expect(again.state.data.categories[0]).toMatchObject({ favourite: true, color: 'brown' });
+    expect(again.state.data.playlists[0]?.videos).toHaveLength(1);
+    expect(again.state.data.settings).toMatchObject({ theme: 'dark', layout: 'list' });
+    expect(again.state.notices).toEqual([]);
   });
 });

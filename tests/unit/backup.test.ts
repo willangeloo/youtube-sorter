@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BackupError, readBackup, writeBackup } from '../../src/core/backup';
-import { emptyData, feedUrl, thumbnailUrl, videoUrl, type UserData } from '../../src/core/model';
+import { COLORS, emptyData, feedUrl, thumbnailUrl, videoUrl, type UserData } from '../../src/core/model';
 import { AppStore } from '../../src/core/store';
-import { SPORT, STUDY, fakePorts } from './helpers';
+import { SPORT, STUDY, fakePorts, fixture } from './helpers';
 
 const NOW = new Date('2026-12-23T10:00:00.000Z');
 
@@ -16,15 +16,18 @@ const saved = {
   thumbnail: thumbnailUrl('study1_fixt'),
   url: videoUrl('study1_fixt'),
   addedAt: '2026-12-21T12:00:00.000Z',
+  views: 3400,
+  likes: null,
 };
 
 const full = (): UserData => ({
-  formatVersion: 1,
-  categories: [{ id: 'a', name: 'Study' }],
+  formatVersion: 2,
+  categories: [{ id: 'a', name: 'Study', color: 'pink', favourite: true }],
   channels: [{ id: STUDY, title: 'Quiet Study Room', categoryIds: ['a'] }],
   watchLater: [saved],
+  playlists: [{ id: 'p', name: 'Music', videos: [saved] }],
   watched: ['study2_fixt'],
-  settings: { showShorts: true, markWatchedOnOpen: true, showWatchedIn: ['all'] },
+  settings: { showShorts: true, markWatchedOnOpen: true, hideWatchedIn: ['all'], theme: 'dark', layout: 'list' },
 });
 
 const file = (changes: object = {}) =>
@@ -102,7 +105,11 @@ describe('import', () => {
     ['wrong settings', file({ settings: { showShorts: 'yes' } }), 'invalid'],
     ['a bad channel id', file({ channels: [{ id: 'x&y=1', title: '', categoryIds: [] }] }), 'invalid'],
     ['a bad video id', file({ watchLater: [{ ...saved, id: '"><script>' }] }), 'invalid'],
-    ['a newer format', file({ formatVersion: 2 }), 'version'],
+    ['a newer format', file({ formatVersion: 3 }), 'version'],
+    ['an unknown colour', file({ categories: [{ id: 'a', name: 'Study', color: 'url(x)', favourite: true }] }), 'invalid'],
+    ['an unknown theme', file({ settings: { ...full().settings, theme: 'neon' } }), 'invalid'],
+    ['an unknown layout', file({ settings: { ...full().settings, layout: 'grid' } }), 'invalid'],
+    ['a bad video id in a playlist', file({ playlists: [{ id: 'p', name: 'M', videos: [{ ...saved, id: '"><x>' }] }] }), 'invalid'],
   ])('Y-Y8-02 refuses %s and changes nothing', async (_, text, code) => {
     const { store, files, requests } = await open(full());
     const before = files.get('data');
@@ -112,5 +119,60 @@ describe('import', () => {
     expect(store.state.data).toEqual(full());
     expect(files.get('data')).toBe(before);
     expect(requests).toEqual([]);
+  });
+});
+
+const v1 = (name: string) => fixture(`v1/${name}.json`);
+
+/** What tests/fixtures/v1/data.json and backup.json must become. */
+const upgraded = () => {
+  const old = JSON.parse(v1('data')) as { channels: UserData['channels']; watchLater: object[]; watched: string[] };
+  return {
+    ...emptyData(),
+    channels: old.channels,
+    categories: [
+      { id: 'cat-study', name: 'Study', color: COLORS[0], favourite: false },
+      { id: 'cat-sport', name: 'Sport', color: COLORS[1], favourite: false },
+    ],
+    watchLater: old.watchLater.map((v) => ({ ...v, views: null, likes: null })),
+    watched: old.watched,
+    settings: { showShorts: true, markWatchedOnOpen: true, hideWatchedIn: [], theme: 'system', layout: 'cards' },
+  };
+};
+
+describe('1.0.0 files', () => {
+  it('V-D-01 reads the data and saved feeds of 1.0.0 without losing anything', async () => {
+    const fake = fakePorts();
+    fake.files.set('data', v1('data'));
+    fake.files.set('cache', v1('cache'));
+    const store = new AppStore(fake.ports);
+    await store.init();
+    expect(store.state.notices).toEqual([]);
+    expect(store.state.data).toEqual(upgraded());
+    const { feeds, formatVersion } = store.state.cache;
+    expect(formatVersion).toBe(2);
+    expect(feeds[STUDY]).toMatchObject({ failed: null, updated: '2026-12-22T09:00:00.000Z' });
+    expect(feeds[SPORT]).toMatchObject({ failed: 'network', updated: null });
+    expect(feeds[STUDY]?.videos).toMatchObject([{ id: 'study1_fixt', views: null, likes: null }]);
+    expect(feeds[SPORT]?.videos).toHaveLength(1);
+  });
+
+  it('V-D-01 reads a backup of 1.0.0', () => {
+    expect(readBackup(v1('backup'))).toEqual(upgraded());
+  });
+
+  it('V-D-01 refuses a damaged 1.0.0 backup', () => {
+    expect(() => readBackup(v1('backup').replace('"study2_fixt"', '7'))).toThrow(expect.objectContaining({ code: 'invalid' }));
+  });
+});
+
+describe('backup of the new data', () => {
+  it('V-D-02 exports and reads back playlists, favourites, colours, theme and layout', () => {
+    expect(readBackup(writeBackup(full(), NOW))).toEqual(full());
+  });
+
+  it('V-D-02 rebuilds the addresses of playlist videos', () => {
+    const bad = { ...saved, thumbnail: 'https://evil.example/t.jpg', url: 'https://evil.example/w' };
+    expect(readBackup(file({ playlists: [{ id: 'p', name: 'Music', videos: [bad] }] })).playlists).toEqual(full().playlists);
   });
 });

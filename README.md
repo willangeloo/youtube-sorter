@@ -3,11 +3,11 @@
 A small desktop app that sorts your YouTube channels into your own categories and shows a clean feed for each one. Clicking a video opens it on YouTube in your browser.
 
 - No account, no Google sign-in, no tracking. The app talks only to YouTube.
-- Shorts and videos you have watched are hidden, unless you want them.
-- A Watch later list that keeps videos after they leave the feeds.
+- Shorts are hidden, unless you want them. Videos you have watched can be hidden too.
+- Watch later and your own playlists keep videos after they leave the feeds.
 - Works offline with the last feed it loaded.
 
-![The feed of one category](docs/screenshots/feed.png)
+![Home, with one favourite category chosen](docs/screenshots/feed.png)
 
 | Choosing categories for a channel | Dark, narrow window |
 |---|---|
@@ -44,30 +44,36 @@ These builds are extras and are not tested on real computers.
 3. Choose **All YouTube data included**, **Deselect all**, and tick only **subscriptions**.
 4. Choose **Next step**, then **Create export**. Google sends you an email when it is ready, usually within minutes.
 5. Download the `.zip`, right-click it and choose **Extract All**. Inside, find `subscriptions.csv` (in the folders `Takeout`, `YouTube and YouTube Music`, `subscriptions`).
-6. In the app, open **Channels**, choose **Import from Google Takeout** and pick that file.
+6. In the app, open **All** under Channels, choose **Import from Google Takeout** and pick that file.
 
 **One channel**
 
-Open **Channels**, paste the channel's address (for example `https://www.youtube.com/@name`) and choose **Add channel**.
+Open **All** under Channels, paste the channel's address (for example `https://www.youtube.com/@name`) and choose **Add channel**.
 
 ### 2. Make categories
 
-Open **Categories** and create some, such as Study or Chill. Then, in **Channels**, choose **Categories** next to a channel and tick the ones it belongs to. A channel can be in several. Channels without any are under **Uncategorised**.
+Open **Manage categories** and create some, such as Study or Chill. Then open **All** under Channels, choose **Categories** next to a channel and tick the ones it belongs to. Type in the box at the top to find a category quickly. A channel can be in several. Channels without any are under **Uncategorised**.
+
+Mark the ones you use most as **Favourite**: they become buttons on Home. Their colours are in **Settings**.
 
 ### 3. Read your feed
 
-Pick a category on the left (in a narrow window, choose **Menu** first). Choose **Refresh** to get the newest videos. The app does this by itself only for channels you have just added.
+**Home** shows every channel, or only the favourite categories you select there; you can select several. You can also pick one category on the left (in a narrow window, choose **Menu** first).
+
+**Refresh** gets the newest videos of the channels you are looking at. **Settings → Refresh all** does it for every channel. The app refreshes by itself only the channels you have just added.
 
 - Choose a video to open it on YouTube.
-- Tick **Watched** and the video is hidden. Untick **Hide watched** at the top to see watched videos again; each view remembers its own choice.
-- **Watch later** keeps the video in its own list. The button then says **Saved**; choose it again to take the video out.
-- To see Shorts, or to mark videos as watched when you open them, go to **Settings**.
+- Tick **Watched** when you have seen it. Tick **Hide watched** at the top to hide those videos; each view remembers its own choice.
+- The three dots on a video put it in **Watch later** or a playlist, or set the categories of its channel. Playlists exist only in this app, not on YouTube.
+- **Cards** and **List** change how videos are laid out.
+- If a channel could not be refreshed, a warning appears at the top. Open it to see which channel and why.
+- Settings has Shorts, marking videos as watched when you open them, and the light or dark theme.
 
 YouTube gives the app about the 15 newest videos of each channel, so older ones do not appear.
 
 ## Your data
 
-Everything stays on your computer, in two files: `data.json` (channels, categories, Watch later, watched videos, settings) and `cache.json` (the last feeds loaded).
+Everything stays on your computer, in two files: `data.json` (channels, categories, playlists, Watch later, watched videos, settings) and `cache.json` (the last feeds loaded).
 
 | System | Folder |
 |---|---|
@@ -127,11 +133,11 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 The interface tests need Chrome. Set `CHROME_PATH` if it is not in the usual place.
 
-**Release:** set the version in `package.json` and `src-tauri/Cargo.toml`, run `npm install` and `cargo check --manifest-path src-tauri/Cargo.toml` so both lockfiles follow, add it to `CHANGELOG.md`, commit, then push a tag such as `v1.0.0`, or create a release with that tag on the GitHub page. GitHub Actions builds the installers and attaches them to the release, which takes about 10 minutes, or longer when GitHub is busy. If any are missing, open **Actions → Release → Run workflow**.
+**Release:** set the version in `package.json` and `src-tauri/Cargo.toml`, run `npm install` and `cargo check --manifest-path src-tauri/Cargo.toml` so both lockfiles follow, add it to `CHANGELOG.md`, commit, then push a tag such as `v0.2.0`, or create a release with that tag on the GitHub page. GitHub Actions builds the installers and attaches them to the release, which takes about 10 minutes, or longer when GitHub is busy. If any are missing, open **Actions → Release → Run workflow**.
 
 More: [architecture](docs/ARCHITECTURE.md) · [measuring speed and memory](docs/MEASURING.md) · [decisions](docs/DECISIONS.md) · [test plan](docs/TEST_PLAN.md)
 
-This app was built by an AI coding agent from a written [brief](docs/BRIEF.md) and [contract](docs/CONTRACT.md), as part of an experiment.
+This app was built by an AI coding agent from a written [brief](docs/BRIEF.md) and contracts ([first](docs/CONTRACT.md), [v0.2](docs/CONTRACT-v0.2.md)), as part of an experiment.
 
 ## Licence
 

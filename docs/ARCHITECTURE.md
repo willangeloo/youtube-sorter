@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-src/core/       all logic: channels, categories, feeds, lists, backup, saving
+src/core/       all logic: channels, categories, feeds, playlists, backup, saving
 src/ui/         the interface (Preact); reads the store, calls its methods
 src/strings/    every text the user sees
 src/platform/   the four ports, once per platform (tauri.ts, demo.ts)
@@ -12,7 +12,11 @@ src-tauri/      the desktop shell (Rust): files, YouTube requests, opening links
 
 `AppStore` (`src/core/store.ts`) holds the whole state. The interface calls its methods and re-renders when it changes. Every change is saved at once through the storage port, one write at a time.
 
-A refresh asks for every channel's feed, at most 6 requests at a time (`limit.ts`), with no retries. A channel that fails keeps its old videos and gets a reason. Views are computed from the data and the cached feeds each time (`feed.ts`), so nothing can get out of step.
+A refresh asks for the feeds of the channels it is given, or of all, at most 6 requests at a time (`limit.ts`), with no retries. A channel that fails keeps its old videos and gets a reason. Views are computed from the data and the cached feeds each time (`feed.ts`), so nothing can get out of step.
+
+The saved files have a `formatVersion`. `backup.ts` turns version 1 (app 1.0.0) into the current one while reading, for the data, the feed cache and backups. A new version needs a step there.
+
+Menus that open from a button (`Panel.tsx`) belong to the page, not to the row, because the row can leave the list while its menu is open.
 
 ## Ports
 

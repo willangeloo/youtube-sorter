@@ -1,7 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { COLORS } from '../../src/core/model';
 import { t } from '../../src/strings';
 import {
-  button, checkbox, goTo, nav, openApp, sample, SPORT, STUDY, TITLE, watched,
+  button, channelItem, checkbox, goTo, goToVideos, nav, openApp, openMenu, sample, SPORT, STUDY, tab, TITLE, warnings,
+  warningList, watched,
 } from './helpers';
 
 /** Reaches the control with Tab only, then checks that its focus can be seen. */
@@ -26,38 +28,88 @@ async function press(page: Page, target: Locator, key: 'Enter' | 'Space') {
 
 test('N7 keyboard only: add, categorise, open and mark watched', async ({ page }) => {
   await openApp(page);
-  await press(page, button(nav(page), t.nav.channels), 'Enter');
+  await press(page, button(nav(page), t.nav.all), 'Enter');
   await tabTo(page, page.getByRole('textbox', { name: t.channels.url }));
   await page.keyboard.type(`https://www.youtube.com/channel/${STUDY}`);
   await press(page, button(page, t.channels.add), 'Enter');
   await expect(page.getByRole('status')).toContainText(t.channels.added(TITLE.study));
 
-  await press(page, button(nav(page), t.nav.categories), 'Enter');
+  await press(page, button(nav(page), t.nav.manageCategories), 'Enter');
   await tabTo(page, page.getByRole('textbox', { name: t.categories.name }));
   await page.keyboard.type('Study');
   await press(page, button(page, t.categories.create), 'Space');
+  const favourite = button(page, `${t.categories.favourite}: Study`);
+  await press(page, favourite, 'Space');
+  await expect(favourite).toHaveAttribute('aria-pressed', 'true');
 
-  await press(page, button(nav(page), t.nav.channels), 'Enter');
-  await press(page, button(page, `${t.channels.categories}: ${TITLE.study}`), 'Enter');
-  await press(page, checkbox(page, 'Study'), 'Space');
-  await expect(checkbox(page, 'Study')).toBeChecked();
+  await press(page, button(nav(page), t.nav.all), 'Enter');
+  const dropDown = button(page, `${t.channels.categories}: ${TITLE.study}`);
+  await press(page, dropDown, 'Enter');
+  const choices = page.getByRole('dialog', { name: `${t.channels.categories}: ${TITLE.study}` });
+  await tabTo(page, choices.getByRole('searchbox', { name: t.categories.filter }));
+  await page.keyboard.type('stu');
+  await press(page, checkbox(choices, 'Study'), 'Space');
+  await expect(checkbox(choices, 'Study')).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(choices).toBeHidden();
+  await expect(dropDown).toBeFocused();
+
+  await press(page, button(nav(page), t.nav.home), 'Enter');
+  const home = button(page.getByRole('group', { name: t.feed.favourites }), 'Study');
+  await press(page, home, 'Space');
+  await expect(home).toHaveAttribute('aria-pressed', 'true');
+  await press(page, button(page, t.feed.rows), 'Enter');
+  await expect(button(page, t.feed.rows)).toHaveAttribute('aria-pressed', 'true');
 
   await press(page, button(nav(page), 'Study'), 'Enter');
   await press(page, button(page, TITLE.rain), 'Enter');
   await expect.poll(() => page.evaluate(() => window.__opened)).toEqual(['https://www.youtube.com/watch?v=study1_fixt']);
+  await press(page, checkbox(page, t.feed.hideWatched), 'Space');
   await press(page, watched(page, TITLE.rain), 'Space');
   await expect(button(page, TITLE.rain)).toHaveCount(0);
+
+  await press(page, button(nav(page), t.nav.all), 'Enter');
+  await press(page, tab(page, t.tabs.videos), 'Enter');
+  await expect(tab(page, t.tabs.videos)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('V-V-03 N7 keyboard only: the video menu, and where focus goes when it closes', async ({ page }) => {
+  await openApp(page, sample());
+  const more = button(page, `${t.feed.more}: ${TITLE.match}`);
+  const menu = page.getByRole('dialog', { name: TITLE.match, exact: true });
+  await press(page, more, 'Enter');
+  await press(page, checkbox(menu, t.nav.watchLater), 'Space');
+  await expect(checkbox(menu, t.nav.watchLater)).toBeChecked();
+  await tabTo(page, menu.getByRole('textbox', { name: t.playlists.name }));
+  await page.keyboard.type('Trips');
+  await press(page, button(menu, t.playlists.create), 'Enter');
+  await expect(checkbox(menu, 'Trips')).toBeChecked();
+  const study = checkbox(menu.getByRole('group', { name: t.menu.categories(TITLE.sport) }), 'Study');
+  await press(page, study, 'Space');
+  await expect(study).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(more).toBeFocused();
+  await press(page, more, 'Enter');
+  await press(page, button(menu, t.menu.close), 'Enter');
+  await expect(more).toBeFocused();
+  // Removing it from the view being shown moves focus to the video that takes its place.
+  await press(page, button(nav(page), t.nav.watchLater), 'Enter');
+  await press(page, more, 'Enter');
+  await press(page, checkbox(menu, t.nav.watchLater), 'Space');
+  if (await menu.isVisible()) await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { level: 1 }), 'no video left: the heading').toBeFocused();
 });
 
 test('N7 keyboard only: rename, reorder, delete, settings, backup and files', async ({ page }) => {
   const seed = sample();
-  seed.data.categories.push({ id: 'c-chill', name: 'Chill' });
+  seed.data.categories.push({ id: 'c-chill', name: 'Chill', color: 'blue', favourite: false });
   // Listen from the start: Chrome needs a moment before it reports file windows, and a key press can win that race.
   const seen: string[] = [];
   page.on('download', () => seen.push('download'));
   page.on('filechooser', () => seen.push('filechooser'));
   await openApp(page, seed);
-  await press(page, button(nav(page), t.nav.categories), 'Enter');
+  await press(page, button(nav(page), t.nav.manageCategories), 'Enter');
   const up = button(page, `${t.categories.moveUp}: Chill`);
   await press(page, up, 'Enter');
   await expect(nav(page).getByRole('button').nth(1)).toHaveText('Chill');
@@ -79,6 +131,10 @@ test('N7 keyboard only: rename, reorder, delete, settings, backup and files', as
   await expect(page.getByRole('heading', { level: 1 }), 'focus moves to the page heading').toBeFocused();
 
   await press(page, button(nav(page), t.nav.settings), 'Enter');
+  const theme = page.getByRole('combobox', { name: t.settings.theme, exact: true });
+  await tabTo(page, theme);
+  await tabTo(page, page.getByRole('combobox', { name: 'Study', exact: true }));
+  await tabTo(page, button(page, t.settings.refreshAll));
   await press(page, checkbox(page, t.settings.showShorts), 'Space');
   await press(page, checkbox(page, t.settings.markWatchedOnOpen), 'Space');
   await press(page, button(page, t.settings.exportBackup), 'Enter');
@@ -91,13 +147,13 @@ test('N7 keyboard only: rename, reorder, delete, settings, backup and files', as
 test('N7 keyboard focus stays near a video that leaves the list', async ({ page }) => {
   const seed = sample();
   seed.data.settings.markWatchedOnOpen = true;
+  seed.data.settings.hideWatchedIn = ['home'];
   await openApp(page, seed);
   await press(page, button(page, TITLE.match), 'Enter');
   await expect(button(page, TITLE.match)).toHaveCount(0);
   await expect(button(page, TITLE.rain)).toBeFocused();
   await press(page, watched(page, TITLE.rain), 'Space');
   await expect(watched(page, TITLE.notes)).toBeFocused();
-  await press(page, button(page, `${t.feed.watchLater}: ${TITLE.notes}`), 'Enter');
   await press(page, checkbox(page, t.feed.hideWatched), 'Space');
   await expect(button(page, TITLE.match)).toBeVisible();
   await press(page, button(page, t.feed.refresh), 'Enter');
@@ -115,14 +171,16 @@ test('N7 choosing a view from the narrow menu moves focus to its heading', async
   await press(page, button(page, t.nav.menu), 'Enter');
   await press(page, button(nav(page), t.nav.all), 'Enter');
   await expect(heading).toBeFocused();
+  await press(page, button(page, t.nav.menu), 'Enter');
+  await press(page, button(nav(page), t.nav.home), 'Enter');
   await press(page, button(page, t.feed.addChannels), 'Enter');
-  await expect(heading).toHaveText(t.nav.channels);
+  await expect(heading).toHaveText(t.headings.all);
   await expect(heading).toBeFocused();
 });
 
 test('N7 the confirmation dialog starts on Cancel, keeps focus, and Escape gives it back', async ({ page }) => {
   await openApp(page, sample());
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   const remove = button(page, `${t.channels.remove}: ${TITLE.study}`);
   await press(page, remove, 'Enter');
   const dialog = page.getByRole('dialog', { name: t.channels.confirmRemove(TITLE.study) });
@@ -139,7 +197,9 @@ test('N7 the confirmation dialog starts on Cancel, keeps focus, and Escape gives
 });
 
 test('N7 removing, deleting and importing ask first, and Cancel changes nothing', async ({ page }) => {
-  await openApp(page, sample());
+  const seed = sample();
+  seed.data.playlists = [{ id: 'p-trips', name: 'Trips', videos: [] }];
+  await openApp(page, seed);
   const stored = () => page.evaluate(() => localStorage.getItem('youtube-sorter:data'));
   const before = await stored();
   const cancel = async () => {
@@ -148,11 +208,14 @@ test('N7 removing, deleting and importing ask first, and Cancel changes nothing'
     await expect(page.getByRole('dialog')).toBeHidden();
     expect(await stored()).toBe(before);
   };
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   await button(page, `${t.channels.remove}: ${TITLE.study}`).click();
   await cancel();
-  await goTo(page, t.nav.categories);
+  await goTo(page, t.nav.manageCategories);
   await button(page, `${t.categories.remove}: Study`).click();
+  await cancel();
+  await goTo(page, t.nav.managePlaylists);
+  await button(page, `${t.categories.remove}: Trips`).click();
   await cancel();
   await goTo(page, t.nav.settings);
   await page.getByLabel(t.settings.importBackup).setInputFiles({
@@ -166,7 +229,7 @@ test('N7 removing, deleting and importing ask first, and Cancel changes nothing'
 test('N7 a double click never confirms a removal', async ({ page }) => {
   await page.setViewportSize({ width: 480, height: 740 });
   await openApp(page, sample());
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   // Find where the confirm button appears, then put a removal button under the same point.
   const remove = button(page, `${t.channels.remove}: ${TITLE.study}`);
   await remove.click();
@@ -180,6 +243,18 @@ test('N7 a double click never confirms a removal', async ({ page }) => {
   await expect(page.locator('main li').filter({ hasText: TITLE.study })).toHaveCount(1);
 });
 
+test('V-W-01 N7 keyboard only: channel warnings open, show the channel and keep a visible focus', async ({ page }) => {
+  const seed = sample();
+  const feed = seed.cache.feeds[STUDY];
+  if (!feed) throw new Error('no study feed');
+  feed.failed = 'notFound';
+  await openApp(page, seed);
+  await expect(warnings(page, 1)).toHaveAttribute('aria-expanded', 'false');
+  await press(page, warnings(page, 1), 'Enter');
+  await press(page, button(warningList(page, 1), `${t.warnings.showChannel}: ${TITLE.study}`), 'Enter');
+  await expect(channelItem(page, TITLE.study)).toBeVisible();
+});
+
 test('N7 dismissing a notice moves focus to the page heading', async ({ page }) => {
   await openApp(page, { data: '{bad' });
   await press(page, button(page, t.notices.dismiss), 'Enter');
@@ -189,12 +264,19 @@ test('N7 dismissing a notice moves focus to the page heading', async ({ page }) 
 const LONG_CATEGORY = 'W'.repeat(50);
 const LONG_WORD = 'Extraordinarily'.repeat(7);
 
-/** Long names, a Short, a saved video and a failed channel, so every kind of text is on screen. */
+const LONG_PLAYLIST = 'P'.repeat(50);
+
+/** Long names, every colour, a Short, saved videos and a failed channel, so every kind of text is on screen. */
 function crowded() {
   const seed = sample();
-  seed.data.categories = [{ id: 'c-study', name: LONG_CATEGORY }, { id: 'c-empty', name: 'A rather long category name with several words in' }];
+  seed.data.categories = COLORS.map((color, i) => ({
+    id: i === 0 ? 'c-study' : `c-${color}`,
+    name: i === 0 ? LONG_CATEGORY : i === 1 ? 'A rather long category name with several words in' : `Category ${color}`,
+    color,
+    favourite: true,
+  }));
   seed.data.channels = [
-    { id: STUDY, title: LONG_WORD, categoryIds: ['c-study'] },
+    { id: STUDY, title: LONG_WORD, categoryIds: seed.data.categories.map((c) => c.id) },
     { id: SPORT, title: TITLE.sport, categoryIds: [] },
   ];
   seed.data.settings.showShorts = true;
@@ -202,18 +284,25 @@ function crowded() {
   const first = study?.videos[0];
   if (!study || !first) throw new Error('sample has no study videos');
   first.title = `${LONG_WORD} ${'and a very long title '.repeat(5)}`;
+  first.views = 1_234_567;
+  first.likes = 8_900;
   study.failed = 'notFound';
-  seed.data.watchLater = [{
+  const saved = {
     ...first,
     channelTitle: LONG_WORD,
     thumbnail: `https://i.ytimg.com/vi/${first.id}/mqdefault.jpg`,
     url: `https://www.youtube.com/watch?v=${first.id}`,
     addedAt: '2026-12-22T00:00:00Z',
-  }];
+  };
+  seed.data.watchLater = [saved];
+  seed.data.playlists = [{ id: 'p-long', name: LONG_PLAYLIST, videos: [saved] }];
   return seed;
 }
 
-const VIEWS = [t.nav.all, LONG_CATEGORY, t.nav.uncategorised, t.nav.watchLater, t.nav.channels, t.nav.categories, t.nav.settings];
+const VIEWS = [
+  t.nav.home, LONG_CATEGORY, t.nav.watchLater, LONG_PLAYLIST, t.nav.all, t.nav.uncategorised,
+  t.nav.manageCategories, t.nav.managePlaylists, t.nav.settings,
+];
 
 /** No sideways scrolling, and no visible control sticking out of the window. */
 async function expectFits(page: Page, where: string) {
@@ -233,16 +322,33 @@ async function expectFits(page: Page, where: string) {
   expect(problems, where).toEqual([]);
 }
 
-async function checkViews(page: Page, check: (view: string) => Promise<void>) {
-  await openApp(page, crowded());
+async function checkViews(page: Page, check: (view: string) => Promise<void>, seed = crowded()) {
+  await openApp(page, seed);
   for (const view of VIEWS) {
     await goTo(page, view);
     await check(view);
   }
-  // The expanded category choices are part of the Channels view.
-  await goTo(page, t.nav.channels);
+  for (const view of [t.nav.all, t.nav.uncategorised]) {
+    await goToVideos(page, view);
+    await check(`${view}, videos`);
+  }
+  await goTo(page, t.nav.home);
+  await button(page.getByRole('group', { name: t.feed.favourites }), LONG_CATEGORY).click();
+  await check('Home, a favourite selected');
+  await button(page, t.feed.rows).click();
+  await check('Home, list layout');
+  await warnings(page, 1).click();
+  await expect(warningList(page, 1)).toBeVisible();
+  await check('warnings open');
+  await warnings(page, 1).click();
+  await openMenu(page, `${LONG_WORD} ${'and a very long title '.repeat(5)}`.trim());
+  await check('video menu');
+  await page.keyboard.press('Escape');
+  await goTo(page, t.nav.all);
+  await tab(page, t.tabs.channels).click();
   await button(page, `${t.channels.categories}: ${LONG_WORD}`).click();
-  await check('Channels, categories open');
+  await check('category drop-down');
+  await page.keyboard.press('Escape');
 }
 
 for (const width of [360, 768, 1280, 1920]) {
@@ -307,12 +413,18 @@ function lowContrast() {
   return found;
 }
 
-for (const colorScheme of ['light', 'dark'] as const) {
-  test(`N7 text contrast is at least 4.5:1 in the ${colorScheme} scheme`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme });
-    await checkViews(page, async (view) => expect(await page.evaluate(lowContrast), view).toEqual([]));
-    await button(page, `${t.channels.remove}: ${TITLE.sport}`).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    expect(await page.evaluate(lowContrast), 'dialog').toEqual([]);
-  });
+for (const theme of ['light', 'dark'] as const) {
+  for (const chosen of [false, true]) {
+    test(`N7 V-C-04 text contrast is at least 4.5:1 in the ${theme} theme, ${chosen ? 'chosen in Settings' : 'from the system'}`, async ({ page }) => {
+      // A chosen theme must win over the opposite system scheme.
+      const other = theme === 'light' ? 'dark' : 'light';
+      await page.emulateMedia({ colorScheme: chosen ? other : theme });
+      const seed = crowded();
+      if (chosen) seed.data.settings.theme = theme;
+      await checkViews(page, async (view) => expect(await page.evaluate(lowContrast), view).toEqual([]), seed);
+      await button(page, `${t.channels.remove}: ${TITLE.sport}`).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      expect(await page.evaluate(lowContrast), 'dialog').toEqual([]);
+    });
+  }
 }

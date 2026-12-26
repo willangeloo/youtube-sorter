@@ -27,6 +27,10 @@
    <media:content url="https://www.youtube.com/v/sport1_fixt?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
    <media:thumbnail url="https://i1.ytimg.com/vi/sport1_fixt/hqdefault.jpg" width="480" height="360"/>
    <media:description>Synthetic video for tests.</media:description>
+   <media:community>
+    <media:starRating count="89" average="5.00" min="1" max="5"/>
+    <media:statistics views="5600"/>
+   </media:community>
   </media:group>
  </entry>
  <entry>

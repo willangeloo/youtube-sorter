@@ -27,28 +27,32 @@ const video = (id: string, channelId: string, title: string, published: string, 
   title,
   published,
   isShort,
+  views: null,
+  likes: null,
 });
+
+export const UPDATED = '2026-12-23T11:00:00Z';
 
 /** Two channels: Study (category "Study") and Sport (uncategorised), with cached videos. */
 export function sample(): { data: UserData; cache: FeedCache } {
   const data = emptyData();
-  data.categories = [{ id: 'c-study', name: 'Study' }];
+  data.categories = [{ id: 'c-study', name: 'Study', color: 'teal', favourite: false }];
   data.channels = [
     { id: STUDY, title: TITLE.study, categoryIds: ['c-study'] },
     { id: SPORT, title: TITLE.sport, categoryIds: [] },
   ];
   const cache = emptyCache();
-  cache.lastUpdated = '2026-12-23T11:00:00Z';
   cache.feeds = {
     [STUDY]: {
       failed: null,
+      updated: UPDATED,
       videos: [
         video('study1_fixt', STUDY, TITLE.rain, '2026-12-20T08:00:00Z'),
         video('study2_fixt', STUDY, TITLE.notes, '2026-12-17T08:00:00Z'),
         video('study3_fixt', STUDY, TITLE.desk, '2026-12-14T08:00:00Z', true),
       ],
     },
-    [SPORT]: { failed: null, videos: [video('sport1_fixt', SPORT, TITLE.match, '2026-12-20T09:00:00Z')] },
+    [SPORT]: { failed: null, updated: UPDATED, videos: [video('sport1_fixt', SPORT, TITLE.match, '2026-12-20T09:00:00Z')] },
   };
   return { data, cache };
 }
@@ -93,13 +97,51 @@ export const button = (scope: Page | Locator, name: string) => scope.getByRole('
 export const checkbox = (scope: Page | Locator, name: string) => scope.getByRole('checkbox', { name, exact: true });
 export const nav = (page: Page) => page.getByRole('navigation', { name: t.nav.label });
 
-/** Opens a view, through the Menu button on narrow screens. */
+/** Opens a view from the left bar, through the Menu button on narrow screens. */
 export async function goTo(page: Page, name: string): Promise<void> {
   const menu = button(page, t.nav.menu);
   if ((await menu.isVisible()) && (await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
   await button(nav(page), name).click();
-  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(name);
+  const heading = name === t.nav.all ? t.headings.all : name;
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(heading);
 }
+
+/** The Channels / Videos switch of All and Uncategorised. */
+export const tab = (page: Page, name: string) => button(page.getByRole('group', { name: t.tabs.label }), name);
+
+export async function goToVideos(page: Page, name: string = t.nav.all): Promise<void> {
+  await goTo(page, name);
+  await tab(page, t.tabs.videos).click();
+}
+
+/** Opens the 3-dots menu of a video and returns it. */
+export async function openMenu(page: Page, title: string): Promise<Locator> {
+  await button(page, `${t.feed.more}: ${title}`).click();
+  const menu = page.getByRole('dialog', { name: title, exact: true });
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+export async function toggleWatchLater(page: Page, title: string): Promise<void> {
+  const menu = await openMenu(page, title);
+  await checkbox(menu, t.nav.watchLater).click();
+  // The menu may already be gone if the video left the list.
+  if (await menu.isVisible()) await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+}
+
+/** Channel ids of the feeds requested from now on. Call before the action that causes them. */
+export function feedRequests(page: Page): string[] {
+  const ids: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === '/__yt/feeds/videos.xml') ids.push(url.searchParams.get('channel_id') ?? '');
+  });
+  return ids;
+}
+
+export const warnings = (page: Page, n: number) => page.getByRole('button', { name: t.warnings.title(n) });
+export const warningList = (page: Page, n: number) => page.getByRole('list', { name: t.warnings.title(n) });
 
 export const videos = (page: Page) => page.getByRole('list', { name: t.feed.list }).getByRole('listitem');
 export const videoItem = (page: Page, title: string) => videos(page).filter({ has: button(page, title) });
@@ -112,7 +154,6 @@ export async function expectVideos(page: Page, titles: string[]): Promise<void> 
   for (const [i, title] of titles.entries()) await expect(button(videos(page).nth(i), title)).toBeVisible();
 }
 
-export const watchLater = (page: Page, title: string) => button(page, `${t.feed.watchLater}: ${title}`);
 export const watched = (page: Page, title: string) => checkbox(page, `${t.feed.watched}: ${title}`);
 
 /** A string from a template in en.ts, as a pattern that accepts anything in place of its argument. */

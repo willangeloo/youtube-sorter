@@ -1,4 +1,5 @@
-import { useEffect, useReducer } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useReducer } from 'preact/hooks';
+import type { Theme } from '../core/model';
 import type { AppStore, State } from '../core/store';
 
 /** The store's current state; re-renders on every change. */
@@ -32,4 +33,29 @@ export function useSingleClicks(): void {
     document.addEventListener('click', ignoreSecond, true);
     return () => document.removeEventListener('click', ignoreSecond, true);
   }, []);
+}
+
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+/** Puts "light" or "dark" on the page's root, for style.css. */
+export function applyTheme(theme: Theme): void {
+  const system = systemDark.matches ? 'dark' : 'light';
+  document.documentElement.dataset['theme'] = theme === 'system' ? system : theme;
+}
+
+export function useTheme(theme: Theme): void {
+  useLayoutEffect(() => {
+    const apply = () => applyTheme(theme);
+    apply();
+    systemDark.addEventListener('change', apply);
+    return () => systemDark.removeEventListener('change', apply);
+  }, [theme]);
+}
+
+/** Focuses the control in the row at this place, or the last row if there are fewer, or else runs `fallback`. */
+export function focusRow(list: HTMLElement | null, index: number, control: string, fallback: () => void): void {
+  const found = list?.querySelectorAll<HTMLElement>(`:scope > li ${control}`);
+  const next = found?.[Math.min(index, found.length - 1)];
+  if (next) next.focus();
+  else fallback();
 }

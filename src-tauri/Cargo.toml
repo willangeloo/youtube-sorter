@@ -1,6 +1,6 @@
 [package]
 name = "youtube-sorter"
-version = "1.0.0"
+version = "0.2.0"
 description = "Sort your YouTube channels into your own categories"
 license = "MIT"
 edition = "2021"

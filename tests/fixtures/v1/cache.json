@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "lastUpdated": "2026-12-22T09:00:00.000Z",
+  "feeds": {
+    "UCstudyFixture0000000000": {
+      "videos": [
+        {
+          "id": "study1_fixt",
+          "channelId": "UCstudyFixture0000000000",
+          "title": "Two hours of rain for reading",
+          "published": "2026-12-20T08:00:00+00:00",
+          "isShort": false
+        }
+      ],
+      "failed": null
+    },
+    "UCsportFixture0000000000": {
+      "videos": [
+        {
+          "id": "sport1_fixt",
+          "channelId": "UCsportFixture0000000000",
+          "title": "Match",
+          "published": "2026-12-19T08:00:00+00:00",
+          "isShort": false
+        }
+      ],
+      "failed": "network"
+    }
+  }
+}

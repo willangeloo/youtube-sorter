@@ -1,8 +1,9 @@
 import { checkCategoryName } from './categories';
 import {
-  CHANNEL_ID, FORMAT_VERSION, VIDEO_ID, emptyData, thumbnailUrl, videoUrl,
-  type CachedFeed, type FailReason, type FeedCache, type UserData, type Video,
+  CHANNEL_ID, COLORS, FORMAT_VERSION, LAYOUTS, THEMES, VIDEO_ID, WATCH_LATER, emptyData, thumbnailUrl, videoUrl,
+  type CachedFeed, type FailReason, type FeedCache, type SavedVideo, type UserData, type Video,
 } from './model';
+import { checkPlaylistName } from './playlists';
 
 export class BackupError extends Error {
   constructor(readonly code: 'invalid' | 'version') {
@@ -29,28 +30,51 @@ export function readUserData(text: string): UserData {
 
 /** Reads cache.json. Throws BackupError. */
 export function readFeedCache(text: string): FeedCache {
-  const file = parseObject(text);
-  checkVersion(file);
+  const file = upgradeCache(parseObject(text));
   const feeds: Record<string, CachedFeed> = {};
   for (const [id, value] of Object.entries(object(file['feeds']))) {
     const feed = object(value);
     const failed = feed['failed'];
     if (failed !== null && !['notFound', 'network', 'badFeed'].includes(string(failed))) throw new BackupError('invalid');
-    feeds[matching(id, CHANNEL_ID)] = { videos: list(feed['videos']).map(toVideo), failed: failed as FailReason | null };
+    feeds[matching(id, CHANNEL_ID)] = { videos: list(feed['videos']).map(toVideo), failed: failed as FailReason | null, updated: orNull(feed['updated'], date) };
   }
-  return { formatVersion: FORMAT_VERSION, lastUpdated: file['lastUpdated'] === null ? null : date(file['lastUpdated']), feeds };
+  return { formatVersion: FORMAT_VERSION, feeds };
 }
 
 type Json = Record<string, unknown>;
 
-function toUserData(file: Json): UserData {
-  checkVersion(file);
+/** Files of version 1 (app 1.0.0) are turned into version 2. Other versions are refused. */
+function upgradeCache(file: Json): Json {
+  if (version(file) === FORMAT_VERSION) return file;
+  const feeds = Object.entries(object(file['feeds'])).map(([id, value]) => {
+    const feed = object(value);
+    return [id, { ...feed, videos: list(feed['videos']).map(withoutNumbers), updated: feed['failed'] === null ? file['lastUpdated'] : null }];
+  });
+  return { ...file, feeds: Object.fromEntries(feeds) as Json };
+}
+
+function upgradeData(file: Json): Json {
+  if (version(file) === FORMAT_VERSION) return file;
+  return {
+    ...file,
+    categories: list(file['categories']).map((c, i) => ({ ...object(c), color: COLORS[i % COLORS.length], favourite: false })),
+    watchLater: list(file['watchLater']).map(withoutNumbers),
+    playlists: [],
+    // Its "Hide watched" was on by default; now it is off until the user turns it on.
+    settings: { ...object(file['settings']), hideWatchedIn: [], theme: 'system', layout: 'cards' },
+  };
+}
+
+const withoutNumbers = (video: unknown) => ({ ...object(video), views: null, likes: null });
+
+function toUserData(old: Json): UserData {
+  const file = upgradeData(old);
   const data = emptyData();
 
   for (const value of list(file['categories'])) {
-    const { id, name } = object(value);
+    const { id, name, color, favourite } = object(value);
     if (data.categories.some((c) => c.id === id) || checkCategoryName(data, string(name))) throw new BackupError('invalid');
-    data.categories.push({ id: string(id), name: string(name).trim() });
+    data.categories.push({ id: string(id), name: string(name).trim(), color: oneOf(color, COLORS), favourite: boolean(favourite) });
   }
 
   const known = new Set(data.categories.map((c) => c.id));
@@ -68,9 +92,31 @@ function toUserData(file: Json): UserData {
   }
   data.channels = [...channels.values()];
 
-  const saved = new Map<string, UserData['watchLater'][number]>();
-  for (const value of list(file['watchLater'])) {
-    const item = object(value);
+  data.watchLater = toSavedVideos(file['watchLater']);
+  for (const value of list(file['playlists'])) {
+    const { id, name, videos } = object(value);
+    const clash = id === WATCH_LATER || data.playlists.some((p) => p.id === id);
+    if (clash || checkPlaylistName(data, string(name))) throw new BackupError('invalid');
+    data.playlists.push({ id: string(id), name: string(name).trim(), videos: toSavedVideos(videos) });
+  }
+
+  data.watched = [...new Set(list(file['watched']).map((id) => matching(id, VIDEO_ID)))];
+
+  const settings = object(file['settings']);
+  data.settings = {
+    showShorts: boolean(settings['showShorts']),
+    markWatchedOnOpen: boolean(settings['markWatchedOnOpen']),
+    hideWatchedIn: list(settings['hideWatchedIn']).map(string),
+    theme: oneOf(settings['theme'], THEMES),
+    layout: oneOf(settings['layout'], LAYOUTS),
+  };
+  return data;
+}
+
+function toSavedVideos(value: unknown): SavedVideo[] {
+  const saved = new Map<string, SavedVideo>();
+  for (const entry of list(value)) {
+    const item = object(entry);
     const video = toVideo(item);
     if (saved.has(video.id)) continue;
     saved.set(video.id, {
@@ -82,17 +128,7 @@ function toUserData(file: Json): UserData {
       addedAt: date(item['addedAt']),
     });
   }
-  data.watchLater = [...saved.values()];
-
-  data.watched = [...new Set(list(file['watched']).map((id) => matching(id, VIDEO_ID)))];
-
-  const settings = object(file['settings']);
-  data.settings = {
-    showShorts: boolean(settings['showShorts']),
-    markWatchedOnOpen: boolean(settings['markWatchedOnOpen']),
-    showWatchedIn: list(settings['showWatchedIn']).map(string),
-  };
-  return data;
+  return [...saved.values()];
 }
 
 function toVideo(value: unknown): Video {
@@ -103,6 +139,8 @@ function toVideo(value: unknown): Video {
     title: string(video['title']),
     published: date(video['published']),
     isShort: boolean(video['isShort']),
+    views: orNull(video['views'], count),
+    likes: orNull(video['likes'], count),
   };
 }
 
@@ -114,9 +152,26 @@ function parseObject(text: string): Json {
   }
 }
 
-function checkVersion(file: Json): void {
-  if (typeof file['formatVersion'] !== 'number') throw new BackupError('invalid');
-  if (file['formatVersion'] !== FORMAT_VERSION) throw new BackupError('version');
+function version(file: Json): number {
+  const found = file['formatVersion'];
+  if (typeof found !== 'number') throw new BackupError('invalid');
+  if (found !== 1 && found !== FORMAT_VERSION) throw new BackupError('version');
+  return found;
+}
+
+function orNull<T>(value: unknown, read: (value: unknown) => T): T | null {
+  return value === null ? null : read(value);
+}
+
+function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T {
+  const found = allowed.find((one) => one === value);
+  if (!found) throw new BackupError('invalid');
+  return found;
+}
+
+function count(value: unknown): number {
+  if (!Number.isSafeInteger(value) || (value as number) < 0) throw new BackupError('invalid');
+  return value as number;
 }
 
 function object(value: unknown): Json {

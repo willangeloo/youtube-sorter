@@ -11,7 +11,7 @@ async function create(page: Page, name: string) {
 
 test('Y-Y2-01 create, rename, reorder and delete a category', async ({ page }) => {
   await openApp(page);
-  await goTo(page, t.nav.categories);
+  await goTo(page, t.nav.manageCategories);
   await create(page, 'Study');
   await create(page, 'Chill');
   await expect(items(page)).toHaveCount(2);
@@ -32,7 +32,7 @@ test('Y-Y2-01 create, rename, reorder and delete a category', async ({ page }) =
 
 test('Y-Y2-01 a double click on Create makes one category without an error', async ({ page }) => {
   await openApp(page);
-  await goTo(page, t.nav.categories);
+  await goTo(page, t.nav.manageCategories);
   await page.getByRole('textbox', { name: t.categories.name }).fill('Study');
   await button(page, t.categories.create).dblclick();
   await expect(button(nav(page), 'Study')).toHaveCount(1);
@@ -41,7 +41,7 @@ test('Y-Y2-01 a double click on Create makes one category without an error', asy
 
 test('Y-Y2-01 duplicate and too long names are refused', async ({ page }) => {
   await openApp(page, sample());
-  await goTo(page, t.nav.categories);
+  await goTo(page, t.nav.manageCategories);
   await create(page, 'sTUDY');
   await expect(page.getByText(t.categories.problems.duplicate)).toBeVisible();
   await create(page, '   ');

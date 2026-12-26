@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { checkCategoryName, deleteCategory, moveCategory } from '../../src/core/categories';
+import { checkCategoryName, deleteCategory, moveCategory, sortedCategories } from '../../src/core/categories';
 import { selectView } from '../../src/core/feed';
-import { emptyCache, emptyData, type UserData } from '../../src/core/model';
+import { COLORS, emptyCache, emptyData, type UserData } from '../../src/core/model';
 import { AppStore } from '../../src/core/store';
 import { COOK, SPORT, STUDY, fakePorts } from './helpers';
 
 const data = (): UserData => ({
   ...emptyData(),
   categories: [
-    { id: 'a', name: 'Study' },
-    { id: 'b', name: 'Sport' },
+    { id: 'a', name: 'Study', color: 'teal', favourite: false },
+    { id: 'b', name: 'Sport', color: 'blue', favourite: false },
   ],
   channels: [
     { id: STUDY, title: 'Quiet Study Room', categoryIds: ['a', 'b'] },
@@ -104,15 +104,76 @@ describe('categories', () => {
       title: id,
       published: '2026-12-20T12:00:00Z',
       isShort: false,
+      views: null,
+      likes: null,
     });
     const cache = emptyCache();
-    cache.feeds[STUDY] = { videos: [video('study1_fixt', STUDY)], failed: null };
-    cache.feeds[SPORT] = { videos: [video('sport1_fixt', SPORT)], failed: null };
+    cache.feeds[STUDY] = { videos: [video('study1_fixt', STUDY)], failed: null, updated: null };
+    cache.feeds[SPORT] = { videos: [video('sport1_fixt', SPORT)], failed: null, updated: null };
     const view = selectView(deleteCategory(data(), 'b'), cache, { kind: 'uncategorised' });
     expect(view.items.map((v) => v.id)).toEqual(['sport1_fixt']);
   });
 
   it('Y-Y2-03 deleting an unknown category changes nothing', () => {
     expect(deleteCategory(data(), 'nope')).toEqual(data());
+  });
+});
+
+describe('choosing categories', () => {
+  const named = (...names: string[]): UserData => ({
+    ...emptyData(),
+    categories: names.map((name, i) => ({ id: `c${i}`, name, color: 'teal', favourite: false })),
+  });
+  const list = (d: UserData, filter?: string) => sortedCategories(d, filter).map((c) => c.name);
+
+  it('V-C-02 lists all categories alphabetically, ignoring case and accents', () => {
+    const d = named('zoo', 'Études', 'apple', 'Eggs', 'Food');
+    expect(list(d)).toEqual(['apple', 'Eggs', 'Études', 'Food', 'zoo']);
+    expect(d.categories[0]?.name).toBe('zoo');
+  });
+
+  it('V-C-02 filters by part of the name, ignoring case and accents', () => {
+    const d = named('Cafés', 'Study', 'DECAF');
+    expect(list(d, 'CAFE')).toEqual(['Cafés']);
+    expect(list(d, 'caf')).toEqual(['Cafés', 'DECAF']);
+    expect(list(d, 'stüd')).toEqual(['Study']);
+  });
+
+  it('V-C-02 gives nothing when nothing matches', () => {
+    expect(list(named('Study'), 'zzz')).toEqual([]);
+    expect(list(emptyData())).toEqual([]);
+  });
+});
+
+describe('favourites and colours', () => {
+  it('V-C-03 marks and unmarks a favourite, and saves it', async () => {
+    const { store, ports } = await open();
+    store.setFavourite('b', true);
+    await store.flush();
+    const again = new AppStore(ports);
+    await again.init();
+    expect(again.state.data.categories.map((c) => c.favourite)).toEqual([false, true]);
+    again.setFavourite('b', false);
+    expect(again.state.data.categories.map((c) => c.favourite)).toEqual([false, false]);
+  });
+
+  it('V-C-03 starts a new category as no favourite and ignores an unknown id', async () => {
+    const { store } = await open();
+    store.createCategory('Focus');
+    store.setFavourite('nope', true);
+    expect(store.state.data.categories.map((c) => c.favourite)).toEqual([false, false, false]);
+  });
+
+  it('V-C-04 gives new categories the colours in turn', async () => {
+    const { store } = await open(emptyData());
+    for (let i = 0; i < COLORS.length + 1; i++) store.createCategory(`Category ${i}`);
+    expect(store.state.data.categories.map((c) => c.color)).toEqual([...COLORS, COLORS[0]]);
+  });
+
+  it('V-C-04 changes the colour of one category, and ignores an unknown id', async () => {
+    const { store } = await open();
+    store.setCategoryColor('a', 'pink');
+    store.setCategoryColor('nope', 'red');
+    expect(store.state.data.categories.map((c) => c.color)).toEqual(['pink', 'blue']);
   });
 });

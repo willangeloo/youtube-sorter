@@ -1,25 +1,33 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
+import { sortedCategories } from '../core/categories';
 import { ChannelError } from '../core/channelResolver';
 import { searchable } from '../core/feed';
 import type { Channel } from '../core/model';
 import type { AppStore } from '../core/store';
 import { t } from '../strings';
+import { CategoryPicker } from './CategoryPicker';
 import type { Confirmation } from './Dialog';
 import { FileButton } from './FileButton';
-import { useStore } from './hooks';
+import { focusRow, useStore } from './hooks';
+import { Panel } from './Panel';
 
 interface Props {
   store: AppStore;
   ask: (confirmation: Confirmation) => void;
   focusHeading: () => void;
+  /** Only the channels without a category. */
+  uncategorised: boolean;
+  initialSearch: string;
 }
 
-export function ChannelsPage({ store, ask, focusHeading }: Props) {
+export function ChannelsPage({ store, ask, focusHeading, uncategorised, initialSearch }: Props) {
   const { data } = useStore(store);
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; bad: boolean } | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
+  const [picking, setPicking] = useState<{ channel: Channel; index: number; anchor: HTMLElement } | null>(null);
+  const list = useRef<HTMLUListElement>(null);
 
   const add = async (event: Event) => {
     event.preventDefault();
@@ -45,12 +53,21 @@ export function ChannelsPage({ store, ask, focusHeading }: Props) {
 
   const name = (c: Channel) => c.title || t.channels.untitled(c.id);
   const wanted = searchable(search.trim());
-  const shown = data.channels
+  const all = uncategorised ? data.channels.filter((c) => c.categoryIds.length === 0) : data.channels;
+  const shown = all
     .filter((c) => searchable(name(c)).includes(wanted))
     .sort((a, b) => name(a).localeCompare(name(b), t.locale));
 
+  const closePicker = () => {
+    if (!picking) return;
+    setPicking(null);
+    const place = shown.findIndex((c) => c.id === picking.channel.id);
+    setTimeout(() => focusRow(list.current, place < 0 ? picking.index : place, '.pick', focusHeading));
+  };
+
   return (
     <>
+      {!uncategorised && <>
       <form class="toolbar" onSubmit={(e) => void add(e)} noValidate>
         <label class="field">
           {t.channels.url}
@@ -65,9 +82,10 @@ export function ChannelsPage({ store, ask, focusHeading }: Props) {
       </form>
       <FileButton label={t.channels.takeout} accept=".csv,text/csv" onText={importTakeout} />
       <p role="status" class={message?.bad ? 'message bad' : 'message'} dir="auto">{message?.text}</p>
+      </>}
 
-      {data.channels.length === 0 ? (
-        <p class="empty">{t.channels.empty}</p>
+      {all.length === 0 ? (
+        <p class="empty">{data.channels.length === 0 ? t.channels.empty : t.channels.allCategorised}</p>
       ) : (
         <>
           <div class="toolbar">
@@ -78,18 +96,19 @@ export function ChannelsPage({ store, ask, focusHeading }: Props) {
               value={search}
               onInput={(e) => setSearch(e.currentTarget.value)}
             />
-            <span class="count">{t.channels.count(data.channels.length)}</span>
+            <span class="count">{t.channels.count(all.length)}</span>
           </div>
           {shown.length === 0 ? (
             <p class="empty">{t.channels.noMatches}</p>
           ) : (
-            <ul class="rows" aria-label={t.channels.list}>
-              {shown.map((channel) => (
+            <ul class="rows" aria-label={t.channels.list} ref={list}>
+              {shown.map((channel, index) => (
                 <ChannelRow
                   key={channel.id}
                   store={store}
                   channel={channel}
                   name={name(channel)}
+                  onPick={(anchor) => setPicking({ channel, index, anchor })}
                   onRemove={() =>
                     ask({
                       title: t.channels.confirmRemove(name(channel)),
@@ -107,41 +126,42 @@ export function ChannelsPage({ store, ask, focusHeading }: Props) {
           )}
         </>
       )}
+      {picking && (
+        <Panel label={`${t.channels.categories}: ${name(picking.channel)}`} anchor={picking.anchor} onClose={closePicker}>
+          <CategoryPicker store={store} channelId={picking.channel.id} autofocus />
+        </Panel>
+      )}
     </>
   );
 }
 
-function ChannelRow({ store, channel, name, onRemove }: { store: AppStore; channel: Channel; name: string; onRemove: () => void }) {
+interface RowProps {
+  store: AppStore;
+  channel: Channel;
+  name: string;
+  onPick: (anchor: HTMLElement) => void;
+  onRemove: () => void;
+}
+
+function ChannelRow({ store, channel, name, onPick, onRemove }: RowProps) {
   const { data, cache } = useStore(store);
-  const [open, setOpen] = useState(false);
   const failed = cache.feeds[channel.id]?.failed;
-  const own = data.categories.filter((c) => channel.categoryIds.includes(c.id));
+  const own = sortedCategories(data).filter((c) => channel.categoryIds.includes(c.id));
   return (
     <li class="row">
       <div class="about">
         <strong dir="auto">{name}</strong>
-        {own.length > 0 && <span class="muted" dir="auto">{own.map((c) => c.name).join(', ')}</span>}
+        {own.length > 0 && (
+          <span class="tags">
+            {own.map((c) => <span class="tag" key={c.id} data-color={c.color} dir="auto">{c.name}</span>)}
+          </span>
+        )}
         {failed && <span class="error">⚠ {t.channels.failed[failed]}</span>}
       </div>
-      <button type="button" aria-expanded={open} aria-label={`${t.channels.categories}: ${name}`} onClick={() => setOpen(!open)}>
-        {t.channels.categories}
+      <button type="button" class="pick" aria-haspopup="dialog" aria-label={`${t.channels.categories}: ${name}`} onClick={(e) => onPick(e.currentTarget)}>
+        {t.channels.categories} <span aria-hidden="true">▾</span>
       </button>
       <button type="button" aria-label={`${t.channels.remove}: ${name}`} onClick={onRemove}>{t.channels.remove}</button>
-      {open && (
-        <fieldset aria-label={`${t.channels.categories}: ${name}`}>
-          {data.categories.length === 0 && <p>{t.channels.noCategories}</p>}
-          {data.categories.map((c) => (
-            <label class="check" key={c.id}>
-              <input
-                type="checkbox"
-                checked={channel.categoryIds.includes(c.id)}
-                onChange={(e) => store.setChannelCategory(channel.id, c.id, e.currentTarget.checked)}
-              />
-              <span dir="auto">{c.name}</span>
-            </label>
-          ))}
-        </fieldset>
-      )}
     </li>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFeed } from '../../src/core/feedParser';
-import { fixture, STUDY, WORLD } from './helpers';
+import { fixture, SPORT, STUDY, WORLD } from './helpers';
 
 const read = (id: string) => parseFeed(fixture(`youtube/feeds/${id}.xml`), id);
 
@@ -16,6 +16,26 @@ describe('feed parser', () => {
       isShort: false,
     });
     expect(Date.parse(feed.videos[0]?.published ?? '')).toBe(Date.parse('2026-12-20T08:00:00Z'));
+  });
+
+  it('V-V-01 reads views and likes', () => {
+    const [first] = read(STUDY).videos;
+    expect(first).toMatchObject({ views: 3400000, likes: 1200 });
+    expect(read(SPORT).videos[0]).toMatchObject({ views: 5600, likes: 89 });
+  });
+
+  it('V-V-01 gives null, never 0, for a number YouTube does not give', () => {
+    const numbers = read(STUDY).videos.map((v) => [v.views, v.likes]);
+    expect(numbers[1]).toEqual([999, null]);
+    expect(numbers[2]).toEqual([null, 45]);
+    expect(numbers[4]).toEqual([null, null]);
+    expect(read(WORLD).videos.every((v) => v.views === null && v.likes === null)).toBe(true);
+  });
+
+  it('V-V-01 gives null for a malformed number', () => {
+    expect(read(STUDY).videos[3]).toMatchObject({ views: null, likes: 7 });
+    const xml = fixture(`youtube/feeds/${STUDY}.xml`).replace('views="3400000"', 'views=""').replace('count="1200"', 'count="-1"');
+    expect(parseFeed(xml, STUDY).videos[0]).toMatchObject({ views: null, likes: null });
   });
 
   it('Y-Y7-01 marks only the videos whose link is /shorts/ as Shorts', () => {

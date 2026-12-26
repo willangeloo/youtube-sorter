@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { t } from '../../src/strings';
 import {
-  button, channelItem, channels, checkbox, expectVideos, fixturePath, goTo, openApp, sample, STUDY, TITLE, watchLater,
+  button, channelItem, channels, checkbox, expectVideos, fixturePath, goTo, goToVideos, openApp, sample, STUDY, TITLE, toggleWatchLater,
 } from './helpers';
 
 test('Y-Y1-01 pasting a /channel/ URL adds the channel with its title, once', async ({ page }) => {
   await openApp(page);
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   const url = page.getByRole('textbox', { name: t.channels.url });
   await url.fill(`https://www.youtube.com/channel/${STUDY}`);
   await button(page, t.channels.add).click();
@@ -21,7 +21,7 @@ test('Y-Y1-01 pasting a /channel/ URL adds the channel with its title, once', as
 
 test('Y-Y1-03 refused addresses show a message and add nothing', async ({ page }) => {
   await openApp(page);
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   const add = async (address: string, message: string) => {
     await page.getByRole('textbox', { name: t.channels.url }).fill(address);
     await button(page, t.channels.add).click();
@@ -36,7 +36,7 @@ test('Y-Y1-03 refused addresses show a message and add nothing', async ({ page }
 
 test('Y-Y1-04 importing a Takeout file reports added and already there', async ({ page }) => {
   await openApp(page, sample());
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   const file = page.getByLabel(t.channels.takeout);
   await file.setInputFiles(fixturePath('subscriptions.csv'));
   await expect(page.getByRole('status')).toContainText(t.channels.imported(4, 2));
@@ -49,8 +49,8 @@ test('Y-Y1-04 importing a Takeout file reports added and already there', async (
 
 test('Y-Y1-06 search and remove a channel; Watch later keeps its video', async ({ page }) => {
   await openApp(page, sample());
-  await watchLater(page, TITLE.rain).click();
-  await goTo(page, t.nav.channels);
+  await toggleWatchLater(page, TITLE.rain);
+  await goTo(page, t.nav.all);
   const search = page.getByRole('searchbox', { name: t.channels.search });
   await search.fill('zzz');
   await expect(page.getByText(t.channels.noMatches)).toBeVisible();
@@ -68,7 +68,7 @@ test('Y-Y1-06 search and remove a channel; Watch later keeps its video', async (
   await button(dialog, t.channels.confirmRemoveButton).click();
   await search.fill('');
   await expect(channels(page)).toHaveCount(1);
-  await goTo(page, t.nav.all);
+  await goToVideos(page);
   await expectVideos(page, [TITLE.match]);
   await goTo(page, t.nav.watchLater);
   await expectVideos(page, [TITLE.rain]);
@@ -76,9 +76,11 @@ test('Y-Y1-06 search and remove a channel; Watch later keeps its video', async (
 
 test('Y-Y2-04 a channel is assigned to a category in two clicks', async ({ page }) => {
   await openApp(page, sample());
-  await goTo(page, t.nav.channels);
+  await goTo(page, t.nav.all);
   await button(page, `${t.channels.categories}: ${TITLE.sport}`).click();
-  await checkbox(channelItem(page, TITLE.sport), 'Study').click();
+  const choices = page.getByRole('dialog', { name: `${t.channels.categories}: ${TITLE.sport}` });
+  await checkbox(choices, 'Study').click();
+  await button(choices, t.menu.close).click();
   await goTo(page, 'Study');
   await expectVideos(page, [TITLE.match, TITLE.rain, TITLE.notes]);
 });

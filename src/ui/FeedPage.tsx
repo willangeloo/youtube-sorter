@@ -1,40 +1,41 @@
 import { useRef, useState } from 'preact/hooks';
-import { hidesWatched, selectView, type ViewItem } from '../core/feed';
-import type { View } from '../core/model';
+import { findChannels, hidesWatched, lastUpdated, selectView, viewChannels, type ViewItem } from '../core/feed';
+import { LAYOUTS, WATCH_LATER, type View } from '../core/model';
+import { playlistVideos } from '../core/playlists';
+import { shortCount } from '../core/shortCount';
 import type { AppStore } from '../core/store';
 import { timeAgo } from '../core/timeAgo';
 import { t } from '../strings';
-import { useNow, useStore } from './hooks';
+import { focusRow, useNow, useStore } from './hooks';
+import { VideoMenu } from './VideoMenu';
 
 const PAGE_SIZE = 60;
 
 interface Props {
   store: AppStore;
   view: View;
+  onHomeCategories: (ids: string[]) => void;
   goToChannels: () => void;
+  showChannel: (name: string) => void;
   focusHeading: () => void;
 }
 
-export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
+export function FeedPage({ store, view, onHomeCategories, goToChannels, showChannel, focusHeading }: Props) {
   const { data, cache, progress } = useStore(store);
   const now = useNow();
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [openFailed, setOpenFailed] = useState(false);
+  const [menu, setMenu] = useState<{ item: ViewItem; index: number; anchor: HTMLElement } | null>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  const isFeed = view.kind !== 'watchLater';
+  const isFeed = view.kind !== 'watchLater' && view.kind !== 'playlist';
   const { items, hiddenWatched, hiddenShorts } = selectView(data, cache, view, search);
-  const channels = data.channels.filter((c) =>
-    view.kind === 'category' ? c.categoryIds.includes(view.id) : view.kind !== 'uncategorised' || c.categoryIds.length === 0,
-  );
-  const failed = isFeed ? channels.filter((c) => cache.feeds[c.id]?.failed).length : 0;
+  const channels = viewChannels(data, view);
+  const found = view.kind === 'home' ? findChannels(data, view, search) : [];
+  const ids = channels.map((c) => c.id);
+  const updated = lastUpdated(data, cache, view);
+  const searchLabel = view.kind === 'home' ? t.feed.searchHome : t.feed.search;
   const hidden = t.feed.hidden(hiddenWatched, hiddenShorts);
-
-  const open = (item: ViewItem) => {
-    setOpenFailed(false);
-    return store.openVideo(item.id).catch(() => setOpenFailed(true));
-  };
 
   /** Runs a change that may take the item out of the list, and keeps keyboard focus near it. */
   const change = (index: number, control: string, run: () => void | Promise<void>) => {
@@ -42,11 +43,15 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
     void Promise.resolve(run()).then(() => setTimeout(() => {
       const after = selectView(store.state.data, store.state.cache, view, search).items.length;
       if (after === before) return;
-      const rows = list.current?.querySelectorAll<HTMLElement>(`:scope > li ${control}`);
-      const next = rows?.[Math.min(index, rows.length - 1)];
-      if (next) next.focus();
-      else focusHeading();
+      focusRow(list.current, index, control, focusHeading);
     }));
+  };
+
+  const closeMenu = () => {
+    if (!menu) return;
+    setMenu(null);
+    const place = selectView(data, cache, view, search).items.findIndex((v) => v.id === menu.item.id);
+    setTimeout(() => focusRow(list.current, place < 0 ? menu.index : place, '.dots', focusHeading));
   };
 
   return (
@@ -54,14 +59,21 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
       <div class="toolbar">
         <input
           type="search"
-          aria-label={t.feed.search}
-          placeholder={t.feed.search}
+          aria-label={searchLabel}
+          placeholder={searchLabel}
           value={search}
           onInput={(e) => {
             setSearch(e.currentTarget.value);
             setLimit(PAGE_SIZE);
           }}
         />
+        <div class="switch end" role="group" aria-label={t.feed.layout}>
+          {LAYOUTS.map((layout) => (
+            <button type="button" key={layout} aria-pressed={data.settings.layout === layout} onClick={() => store.setLayout(layout)}>
+              {layout === 'cards' ? t.feed.cards : t.feed.rows}
+            </button>
+          ))}
+        </div>
         <label class="check">
           <input
             type="checkbox"
@@ -71,33 +83,53 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
           {t.feed.hideWatched}
         </label>
         {isFeed && (
-          <button type="button" class="primary" disabled={data.channels.length === 0} aria-disabled={progress !== null} onClick={() => void store.refresh()}>
+          <button type="button" class="primary" disabled={channels.length === 0} aria-disabled={store.covers(ids)} onClick={() => void store.refresh(ids)}>
             {t.feed.refresh}
           </button>
         )}
       </div>
+      {view.kind === 'home' && (
+        <div class="favourites" role="group" aria-label={t.feed.favourites}>
+          {data.categories.filter((c) => c.favourite).map((c) => {
+            const on = view.categoryIds.includes(c.id);
+            return (
+              <button
+                type="button"
+                key={c.id}
+                data-color={c.color}
+                aria-pressed={on}
+                dir="auto"
+                onClick={() => {
+                  onHomeCategories(on ? view.categoryIds.filter((id) => id !== c.id) : [...view.categoryIds, c.id]);
+                  setLimit(PAGE_SIZE);
+                }}
+              >
+                {c.name}
+              </button>
+            );
+          })}
+          {!data.categories.some((c) => c.favourite) && data.channels.length > 0 && <p class="muted">{t.feed.noFavourites}</p>}
+        </div>
+      )}
       {isFeed && (
         <div class="state">
           {progress ? (
-            <>
-              <progress aria-label={t.feed.refreshing} value={progress.done} max={progress.total} />
-              <span>{t.feed.progress(progress.done, progress.total)}</span>
-            </>
+            <Progress {...progress} />
           ) : (
-            <span>{cache.lastUpdated ? t.feed.lastUpdated(timeAgo(cache.lastUpdated, now, t.locale)) : t.feed.neverUpdated}</span>
+            <span>{updated ? t.feed.lastUpdated(timeAgo(updated, now, t.locale)) : t.feed.neverUpdated}</span>
           )}
           {hidden && <span>{hidden}</span>}
         </div>
       )}
       {!isFeed && hidden && <div class="state"><span>{hidden}</span></div>}
-      {failed > 0 && !progress && (
-        <div class="notice" role="alert">
-          <p>{t.feed.failed(failed)}</p>
-          <button type="button" onClick={goToChannels}>{t.feed.seeChannels}</button>
-        </div>
-      )}
-      {openFailed && <div class="notice" role="alert"><p>{t.feed.openFailed}</p></div>}
 
+      {found.length > 0 && (
+        <ul class="found" aria-label={t.feed.foundChannels}>
+          {found.map((c) => (
+            <li key={c.id}><button type="button" dir="auto" onClick={() => showChannel(c.title)}>{c.title}</button></li>
+          ))}
+        </ul>
+      )}
       {items.length === 0 ? (
         <div class="empty">
           {isFeed && data.channels.length === 0 ? (
@@ -109,10 +141,12 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
             <p>
               {search.trim()
                 ? hiddenWatched > 0 ? t.feed.allWatched : t.feed.noMatches
-                : view.kind === 'category' && channels.length === 0
+                : view.kind === 'uncategorised' && channels.length === 0
+                  ? t.channels.allCategorised
+                : isFeed && channels.length === 0
                   ? t.feed.noChannelsInView
-                  : !isFeed && data.watchLater.length === 0
-                    ? t.feed.noWatchLater
+                  : !isFeed && playlistVideos(data, view.kind === 'playlist' ? view.id : WATCH_LATER).length === 0
+                    ? t.feed.noneSaved
                     : hiddenWatched > 0
                       ? t.feed.allWatched
                       : t.feed.noVideos}
@@ -120,15 +154,15 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
           )}
         </div>
       ) : (
-        <ul class="videos" aria-label={t.feed.list} ref={list}>
+        <ul class={data.settings.layout === 'list' ? 'videos lines' : 'videos'} aria-label={t.feed.list} ref={list}>
           {items.slice(0, limit).map((item, i) => (
             <VideoCard
               key={item.id}
               item={item}
               now={now}
-              onOpen={() => change(i, '.watch', () => open(item))}
+              onOpen={() => change(i, '.watch', () => store.openVideo(item.id))}
               onWatched={(on) => change(i, '.watched input', () => store.setWatched(item.id, on))}
-              onWatchLater={() => change(i, '.later', () => store.toggleWatchLater(item))}
+              onMenu={(anchor) => setMenu({ item, index: i, anchor })}
             />
           ))}
         </ul>
@@ -146,6 +180,16 @@ export function FeedPage({ store, view, goToChannels, focusHeading }: Props) {
           {t.feed.showMore}
         </button>
       )}
+      {menu && <VideoMenu store={store} item={menu.item} anchor={menu.anchor} onClose={closeMenu} />}
+    </>
+  );
+}
+
+export function Progress({ done, total }: { done: number; total: number }) {
+  return (
+    <>
+      <progress aria-label={t.feed.refreshing} value={done} max={total} />
+      <span>{t.feed.progress(done, total)}</span>
     </>
   );
 }
@@ -155,10 +199,10 @@ interface CardProps {
   now: Date;
   onOpen: () => void;
   onWatched: (on: boolean) => void;
-  onWatchLater: () => void;
+  onMenu: (anchor: HTMLElement) => void;
 }
 
-function VideoCard({ item, now, onOpen, onWatched, onWatchLater }: CardProps) {
+function VideoCard({ item, now, onOpen, onWatched, onMenu }: CardProps) {
   return (
     <li class={item.watched ? 'video seen' : 'video'}>
       <div class="picture">
@@ -171,6 +215,8 @@ function VideoCard({ item, now, onOpen, onWatched, onWatchLater }: CardProps) {
       <p class="meta">
         <span class="channel" dir="auto">{item.channelTitle}</span>
         <time dateTime={item.published}>{timeAgo(item.published, now, t.locale)}</time>
+        {item.views !== null && <span>{t.feed.views(item.views, shortCount(item.views, t.locale))}</span>}
+        {item.likes !== null && <span>{t.feed.likes(item.likes, shortCount(item.likes, t.locale))}</span>}
       </p>
       <div class="tools">
         <label class="check watched">
@@ -182,8 +228,8 @@ function VideoCard({ item, now, onOpen, onWatched, onWatchLater }: CardProps) {
           />
           {t.feed.watched}
         </label>
-        <button type="button" class="later" aria-pressed={item.inWatchLater} aria-label={`${t.feed.watchLater}: ${item.title}`} onClick={onWatchLater}>
-          {item.inWatchLater ? t.feed.saved : t.feed.watchLater}
+        <button type="button" class="dots" aria-haspopup="dialog" aria-label={`${t.feed.more}: ${item.title}`} title={t.feed.more} onClick={(e) => onMenu(e.currentTarget)}>
+          <span aria-hidden="true">⋮</span>
         </button>
       </div>
     </li>
