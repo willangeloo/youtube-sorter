@@ -17,7 +17,8 @@ import { parseTakeout } from './takeout';
 export type Notice =
   /** The file was bad; `copy` is where it was kept, or null if that failed too. */
   | { code: 'badFile'; file: FileName; copy: string | null }
-  | { code: 'saveFailed' };
+  | { code: 'saveFailed' }
+  | { code: 'openFailed' };
 
 export interface State {
   data: UserData;
@@ -88,8 +89,10 @@ export class AppStore {
     const existing = this.state.data.channels.find((c) => c.id === id);
     if (existing) return { added: false, title: existing.title || title };
     this.change({ channels: [...this.state.data.channels, { id, title, categoryIds: [] }] });
-    if (feed) this.storeFeed(id, feed);
-    else await this.loadFeeds([id]);
+    if (feed) {
+      this.storeFeed(id, feed);
+      if (this.loading.size > 0) this.done.add(id);
+    } else await this.loadFeeds([id]);
     return { added: true, title };
   }
 
@@ -169,6 +172,11 @@ export class AppStore {
     return this.loadFeeds(channelIds.filter((id) => !this.done.has(id)));
   }
 
+  /** True if a refresh of these channels would ask for nothing, because the running one covers them. */
+  covers(channelIds: string[]): boolean {
+    return this.loading.size > 0 && channelIds.every((id) => this.loading.has(id) || this.done.has(id));
+  }
+
   private async loadFeeds(ids: string[]): Promise<void> {
     const fresh = new Set(ids.filter((id) => !this.loading.has(id)));
     if (fresh.size > 0) {
@@ -227,9 +235,14 @@ export class AppStore {
 
   // Videos
 
-  /** Opens the video; also marks it watched if that setting is on. */
+  /** Opens the video; also marks it watched if that setting is on. Never rejects: a failure becomes a notice. */
   async openVideo(id: string): Promise<void> {
-    await this.ports.links.open(videoUrl(id));
+    const failed = await this.ports.links.open(videoUrl(id)).then(() => false, () => true);
+    const others = this.state.notices.filter((n) => n.code !== 'openFailed');
+    if (failed || others.length < this.state.notices.length) {
+      this.set({ notices: failed ? [...others, { code: 'openFailed' }] : others });
+    }
+    if (failed) return;
     if (this.state.data.settings.markWatchedOnOpen) this.setWatched(id, true);
   }
 

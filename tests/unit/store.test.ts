@@ -445,6 +445,20 @@ describe('refreshing part of the channels', () => {
     expect(asked.filter((id) => id === STUDY)).toHaveLength(2);
   });
 
+  it('V-R-01 V-R-03 covers() tells whether a refresh of these channels would ask for anything', async () => {
+    const { fake, answer } = held();
+    const { store } = await open(ALL, fake);
+    expect(store.covers([STUDY])).toBe(false);
+    const run = store.refresh([STUDY, SPORT]);
+    await answer(STUDY);
+    await vi.waitFor(() => expect(store.state.cache.feeds[STUDY]).toBeDefined());
+    expect(store.covers([STUDY, SPORT])).toBe(true);
+    expect(store.covers([STUDY, GAMES])).toBe(false);
+    await answer(SPORT);
+    await run;
+    expect(store.covers([STUDY])).toBe(false);
+  });
+
   it('V-R-04 refreshing some channels does not make the others look fresh', async () => {
     const { store, at } = await open();
     await store.refresh();
@@ -453,6 +467,23 @@ describe('refreshing part of the channels', () => {
     expect(store.state.cache.feeds[STUDY]?.updated).toBe('2026-12-24T10:00:00.000Z');
     expect(store.state.cache.feeds[SPORT]?.updated).toBe('2026-12-23T10:00:00.000Z');
     expect(updated(store)).toBe('2026-12-23T10:00:00.000Z');
+  });
+});
+
+describe('opening a video', () => {
+  it('Y-Y4-01 V-W-01 a browser that does not open becomes a warning, which goes when it works again', async () => {
+    const fake = fakePorts();
+    const { open: works } = fake.ports.links;
+    fake.ports.links.open = () => Promise.reject(new Error('no browser'));
+    const store = new AppStore(fake.ports);
+    await store.init();
+    store.setMarkWatchedOnOpen(true);
+    await store.openVideo('study1_fixt');
+    expect(store.state.notices).toEqual([{ code: 'openFailed' }]);
+    expect(store.state.data.watched).toEqual([]);
+    fake.ports.links.open = works;
+    await store.openVideo('study1_fixt');
+    expect(store.state.notices).toEqual([]);
   });
 });
 

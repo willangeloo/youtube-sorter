@@ -38,16 +38,24 @@ export function Panel({ label, anchor, onClose, children }: Props) {
     };
   }, []);
 
-  const closeOutside = (event: MouseEvent) => {
-    const panel = dialog.current;
-    if (!panel || event.target !== panel) return;
-    const box = panel.getBoundingClientRect();
-    const { clientX: x, clientY: y } = event;
-    if (x < box.left || x > box.right || y < box.top || y > box.bottom) panel.close();
+  const pressedOutside = useRef(false);
+  /** The area around the dialog also reports the dialog as the target. */
+  const isOutside = ({ target, clientX: x, clientY: y }: MouseEvent) => {
+    if (!dialog.current || target !== dialog.current) return false;
+    const box = dialog.current.getBoundingClientRect();
+    return x < box.left || x > box.right || y < box.top || y > box.bottom;
   };
 
   return (
-    <dialog ref={dialog} class="panel" aria-label={label} onClose={onClose} onClick={closeOutside}>
+    <dialog
+      ref={dialog}
+      class="panel"
+      aria-label={label}
+      onClose={onClose}
+      // Both, so that selecting text and letting go outside does not close it.
+      onMouseDown={(e) => { pressedOutside.current = isOutside(e); }}
+      onClick={(e) => { if (pressedOutside.current && isOutside(e)) dialog.current?.close(); }}
+    >
       <div class="panel-head">
         <strong dir="auto">{label}</strong>
         <button type="button" onClick={() => dialog.current?.close()}>{t.menu.close}</button>

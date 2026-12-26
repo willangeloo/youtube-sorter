@@ -7,7 +7,22 @@
 
 ## Next step
 
-Merge the release fix, then run the Release workflow on `main` and check that v1.0.0 has a `-setup.exe`. After that, the checks in `docs/MEASURING.md`.
+Run 1 is finished; its record is below. Now: v0.2.0, see the next section. The owner merges its pull request, then publishes the tag `v0.2.0`.
+
+## v0.2.0
+
+Work with the owner's answers, not part of run 1. Contract: `docs/CONTRACT-v0.2.md`.
+
+| Subagent | Task | Result |
+|---|---|---|
+| test-writer | Unit tests | 194 tests. The core was written at the same time, so most were never seen failing |
+| test-writer | Interface tests | 67 tests, written before the interface; 65 passed on the first run, 2 differed on a button's name |
+| reviewer | Code and release path | No must-fix, 4 should-fix, 6 nits. Fixed, except that ticking a playlist off and on again moves the video to its top |
+| qa-tester | Running app | 1 must-fix: Show channel did nothing the second time. 1 should-fix and 4 minor |
+
+**Known issues:** below 360 px wide (for example 360 px at 150% zoom) three pages scroll sideways; the page behind an open menu scrolls with the wheel; Smart App Control blocks the unsigned installer, and the README does not say so yet (owner: not now).
+
+**Unrequested changes:** when the browser does not open, the message is now a warning like the others; Refresh looks disabled only when the running refresh already covers the view.
 
 ## Milestones
 

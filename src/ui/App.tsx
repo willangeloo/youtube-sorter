@@ -29,7 +29,8 @@ export function App({ store }: { store: AppStore }) {
   const [homeCategories, setHomeCategories] = useState<string[]>([]);
   /** What Channels > All and Uncategorised show. */
   const [tab, setTab] = useState<'channels' | 'videos'>('channels');
-  const [channelSearch, setChannelSearch] = useState('');
+  /** What the channel list searches for when it opens. A new object opens it anew. */
+  const [channelSearch, setChannelSearch] = useState({ text: '', opened: 0 });
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const opener = useRef<Element | null>(null);
@@ -51,13 +52,13 @@ export function App({ store }: { store: AppStore }) {
   const go = (next: Page, focus: boolean) => {
     setPage(next);
     setTab('channels');
-    setChannelSearch('');
+    setChannelSearch(({ opened }) => ({ text: '', opened: opened + 1 }));
     setMenuOpen(false);
     if (focus) setTimeout(focusHeading);
   };
   const showChannel = (name: string) => {
     go({ kind: 'all' }, true);
-    setChannelSearch(name);
+    setChannelSearch(({ opened }) => ({ text: name, opened: opened + 1 }));
   };
   const ask = (next: Confirmation) => {
     opener.current = document.activeElement;
@@ -101,7 +102,7 @@ export function App({ store }: { store: AppStore }) {
       </div>
       {tab === 'videos'
         ? feed({ kind })
-        : <ChannelsPage key={`${key} ${channelSearch}`} {...common} uncategorised={kind === 'uncategorised'} initialSearch={channelSearch} />}
+        : <ChannelsPage key={`${key} ${channelSearch.opened}`} {...common} uncategorised={kind === 'uncategorised'} initialSearch={channelSearch.text} />}
     </>
   );
 

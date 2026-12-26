@@ -370,3 +370,59 @@ test('V-D-02 playlists, favourites, colours, theme and layout survive a restart'
   await goToVideos(page);
   await expect(videos(page)).toHaveCount(3);
 });
+
+/** sample() where the Study channel failed its last refresh. */
+function failing() {
+  const seed = sample();
+  const feed = seed.cache.feeds[STUDY];
+  if (feed) feed.failed = 'notFound';
+  return seed;
+}
+
+test('V-W-01 a failed save opens the warnings, even after they were closed', async ({ page }) => {
+  await openApp(page, failing());
+  await warnings(page, 1).click();
+  await warnings(page, 1).click();
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('full');
+    };
+  });
+  await checkbox(page, `${t.feed.watched}: ${TITLE.rain}`).check();
+  await expect(warningList(page, 2)).toContainText(t.notices.saveFailed);
+});
+
+test('V-W-02 Show channel works again after the search was changed', async ({ page }) => {
+  await openApp(page, failing());
+  const search = page.getByRole('searchbox', { name: t.channels.search });
+  const show = button(page, `${t.warnings.showChannel}: ${TITLE.study}`);
+  await warnings(page, 1).click();
+  await show.click();
+  await search.fill('');
+  await show.click();
+  await expect(search).toHaveValue(TITLE.study);
+});
+
+test('V-W-01 the warning of a channel that never loaded does not promise old videos', async ({ page }) => {
+  const seed = failing();
+  seed.cache.feeds[STUDY] = { videos: [], failed: 'network', updated: null };
+  await openApp(page, seed);
+  await warnings(page, 1).click();
+  await expect(warningList(page, 1)).toContainText(t.warnings.channel(TITLE.study, false));
+});
+
+test('V-V-03 letting go of the mouse outside after selecting text keeps the menu open', async ({ page }) => {
+  await openApp(page, sample());
+  const menu = await openMenu(page, TITLE.rain);
+  const name = menu.getByRole('textbox', { name: t.playlists.name });
+  await name.fill('Calm');
+  const box = await name.boundingBox();
+  if (!box) throw new Error('no text box');
+  await page.mouse.move(box.x + 30, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(5, 5, { steps: 4 });
+  await page.mouse.up();
+  await expect(name).toHaveValue('Calm');
+  await page.mouse.click(5, 5);
+  await expect(menu).toBeHidden();
+});

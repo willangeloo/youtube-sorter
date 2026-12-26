@@ -4,6 +4,8 @@
 
 The number goes down because 1.0.0 came too early. Versions stay below 1.0 until the app is ready to share. Your data from 1.0.0 is kept.
 
+**If you have 1.0.0 installed:** first export a backup in its Settings, and close the app. The installer then says that a newer version is already installed. That is expected. Choose **Do not uninstall** and go on. If you uninstall instead, leave **Delete the application data** unticked, or your channels and categories are deleted.
+
 - **Home:** search, buttons for your favourite categories, which can be combined, and the feed.
 - **Refresh** loads only the channels you are looking at. Settings has **Refresh all**.
 - **Playlists**, next to Watch later. Both are now in the three-dots menu of each video.

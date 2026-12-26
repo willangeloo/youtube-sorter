@@ -25,7 +25,6 @@ export function FeedPage({ store, view, onHomeCategories, goToChannels, showChan
   const now = useNow();
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [openFailed, setOpenFailed] = useState(false);
   const [menu, setMenu] = useState<{ item: ViewItem; index: number; anchor: HTMLElement } | null>(null);
   const list = useRef<HTMLUListElement>(null);
 
@@ -33,14 +32,10 @@ export function FeedPage({ store, view, onHomeCategories, goToChannels, showChan
   const { items, hiddenWatched, hiddenShorts } = selectView(data, cache, view, search);
   const channels = viewChannels(data, view);
   const found = view.kind === 'home' ? findChannels(data, view, search) : [];
+  const ids = channels.map((c) => c.id);
   const updated = lastUpdated(data, cache, view);
   const searchLabel = view.kind === 'home' ? t.feed.searchHome : t.feed.search;
   const hidden = t.feed.hidden(hiddenWatched, hiddenShorts);
-
-  const open = (item: ViewItem) => {
-    setOpenFailed(false);
-    return store.openVideo(item.id).catch(() => setOpenFailed(true));
-  };
 
   /** Runs a change that may take the item out of the list, and keeps keyboard focus near it. */
   const change = (index: number, control: string, run: () => void | Promise<void>) => {
@@ -88,7 +83,7 @@ export function FeedPage({ store, view, onHomeCategories, goToChannels, showChan
           {t.feed.hideWatched}
         </label>
         {isFeed && (
-          <button type="button" class="primary" disabled={channels.length === 0} aria-disabled={progress !== null} onClick={() => void store.refresh(channels.map((c) => c.id))}>
+          <button type="button" class="primary" disabled={channels.length === 0} aria-disabled={store.covers(ids)} onClick={() => void store.refresh(ids)}>
             {t.feed.refresh}
           </button>
         )}
@@ -127,7 +122,6 @@ export function FeedPage({ store, view, onHomeCategories, goToChannels, showChan
         </div>
       )}
       {!isFeed && hidden && <div class="state"><span>{hidden}</span></div>}
-      {openFailed && <div class="notice" role="alert"><p>{t.feed.openFailed}</p></div>}
 
       {found.length > 0 && (
         <ul class="found" aria-label={t.feed.foundChannels}>
@@ -166,7 +160,7 @@ export function FeedPage({ store, view, onHomeCategories, goToChannels, showChan
               key={item.id}
               item={item}
               now={now}
-              onOpen={() => change(i, '.watch', () => open(item))}
+              onOpen={() => change(i, '.watch', () => store.openVideo(item.id))}
               onWatched={(on) => change(i, '.watched input', () => store.setWatched(item.id, on))}
               onMenu={(anchor) => setMenu({ item, index: i, anchor })}
             />

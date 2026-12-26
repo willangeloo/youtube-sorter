@@ -45,7 +45,7 @@ export function SettingsPage({ store, ask }: { store: AppStore; ask: (confirmati
     <>
       <h2>{t.settings.refresh}</h2>
       <div class="toolbar">
-        <button type="button" disabled={data.channels.length === 0} aria-disabled={progress !== null} onClick={() => void store.refresh()}>
+        <button type="button" disabled={data.channels.length === 0} aria-disabled={store.covers(data.channels.map((c) => c.id))} onClick={() => void store.refresh()}>
           {t.settings.refreshAll}
         </button>
         {progress && <Progress {...progress} />}

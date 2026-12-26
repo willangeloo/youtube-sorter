@@ -29,7 +29,8 @@ export const en = {
 
   warnings: {
     title: (n: number) => count(n, 'warning', 'warnings'),
-    channel: (title: string) => `${title} couldn't be refreshed. Showing its last loaded videos.`,
+    channel: (title: string, hasVideos = true) =>
+      `${title} couldn't be refreshed.${hasVideos ? ' Showing its last loaded videos.' : ''}`,
     showChannel: 'Show channel',
   },
 
@@ -76,7 +77,6 @@ export const en = {
     noChannelsInView: 'No channels here yet. Give channels a category under Channels, All.',
     noMatches: 'No videos match your search.',
     noneSaved: 'Nothing saved yet. Choose the three dots on any video to keep it here.',
-    openFailed: "Couldn't open the browser.",
   },
 
   channels: {
@@ -193,6 +193,7 @@ export const en = {
     badData: (copy: string) => `Your saved data couldn't be read, so the app started empty. The unreadable file was kept at ${copy}`,
     badDataNoCopy: "Your saved data couldn't be read or copied. The app started empty and won't save changes, so the file stays as it is.",
     badCache: 'The saved feed was damaged. Choose Refresh to load it again.',
+    openFailed: "Couldn't open the browser.",
     saveFailed: "Couldn't save your last change. Check that the disk isn't full.",
     dismiss: 'Dismiss',
   },
