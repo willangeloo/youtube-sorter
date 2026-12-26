@@ -23,3 +23,4 @@ Every choice the builder makes that the brief and contract don't settle. Newest 
 | 17 | 2026-12-23 | Backup import and feeds | Load feeds of all channels; only new ones | Only channels that were not in the list | Same rule as adding; Refresh loads the rest | `importBackup` in `src/core/store.ts` |
 | 18 | 2026-12-23 | First version | 0.1.0; 1.0.0 | 1.0.0 | The brief calls it v1 | `package.json` |
 | 19 | 2026-12-25 | Release already created on the GitHub page | Fail; attach the installers to it | Attach, keeping the owner's title and text | It is the easiest way to make a tag, and the first release was made that way | `.github/workflows/release.yml` |
+| 20 | 2026-12-26 | Version numbers (owner's decision, replaces 18) | Keep 1.0.0; 0.2.0 | 0.2.0. 1.0 or higher only when the owner feels confident to share the app, or explicitly says to release from beta | 1.0.0 came before the owner considered the app ready | `package.json`, `src-tauri/Cargo.toml`, both lockfiles |

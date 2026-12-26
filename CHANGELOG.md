@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 (beta)
+
+Version number only: the app is the same as 1.0.0. That number came too early. Versions stay below 1.0 until the app is ready to share.
+
 ## 1.0.0
 
 First version.
