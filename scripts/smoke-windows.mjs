@@ -21,7 +21,7 @@ const app = join(LOCALAPPDATA, 'YouTube Sorter', 'youtube-sorter.exe');
 if (!existsSync(app)) throw new Error(`not installed at ${app}`);
 report(`Installed for the current user at \`%LOCALAPPDATA%\\YouTube Sorter\``);
 
-// 2. 100 synthetic channels with 15 videos each.
+// 2. 100 synthetic channels with 15 videos each, in the files of 1.0.0, so this also checks that they still open.
 const pad = (n, length) => String(n).padStart(length, '0');
 const channels = Array.from({ length: 100 }, (_, i) => ({ id: `UC${pad(i, 22)}`, title: `Synthetic channel ${i}`, categoryIds: [] }));
 const feeds = Object.fromEntries(
@@ -103,11 +103,12 @@ report(`Idle memory with 100 channels: ${memory.trim()}`);
 
 // 5. Real network, reported only: YouTube may refuse a build server.
 try {
-  await page.getByRole('button', { name: 'Channels', exact: true }).click();
+  await page.getByRole('button', { name: 'All', exact: true }).click();
   await page.getByLabel('Channel URL').fill('https://www.youtube.com/@YouTube');
   await page.getByRole('button', { name: 'Add channel' }).click();
-  await page.getByRole('status').filter({ hasText: /\w/ }).waitFor({ timeout: 40_000 });
-  report(`Adding a real channel in the installed app: "${await page.getByRole('status').textContent()}"`);
+  const answer = page.locator('p[role=status]');
+  await answer.filter({ hasText: /\w/ }).waitFor({ timeout: 40_000 });
+  report(`Adding a real channel in the installed app: "${await answer.textContent()}"`);
 } catch (error) {
   report(`Adding a real channel in the installed app: no answer (${String(error).split('\n')[0]})`);
 }

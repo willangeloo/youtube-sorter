@@ -24,3 +24,11 @@ Every choice the builder makes that the brief and contract don't settle. Newest 
 | 18 | 2026-12-23 | First version | 0.1.0; 1.0.0 | 1.0.0 | The brief calls it v1 | `package.json` |
 | 19 | 2026-12-25 | Release already created on the GitHub page | Fail; attach the installers to it | Attach, keeping the owner's title and text | It is the easiest way to make a tag, and the first release was made that way | `.github/workflows/release.yml` |
 | 20 | 2026-12-26 | Version numbers (owner's decision, replaces 18) | Keep 1.0.0; 0.2.0 | 0.2.0. 1.0 or higher only when the owner feels confident to share the app, or explicitly says to release from beta | 1.0.0 came before the owner considered the app ready | `package.json`, `src-tauri/Cargo.toml`, both lockfiles |
+| 21 | 2026-12-26 | Questions to the owner | Never ask (run 1); ask | Ask. The owner said so for v0.2.0 and later | Replaces the rule in `CLAUDE.md`, which was written for run 1 | `CLAUDE.md`, still to be changed by the owner |
+| 22 | 2026-12-26 | v0.2.0 requirements | Edit the first contract; a second one | A second contract that lists what it changes | The first one is the record of run 1 | `docs/CONTRACT-v0.2.md` |
+| 23 | 2026-12-26 | Owner's answers for v0.2.0 | See the contract | Tags are categories; search only the user's own channels; Home buttons combine; All and Uncategorised show channels and videos; cards or list; Watch later only in the 3-dots menu | Asked on 2026-12-26 | `docs/CONTRACT-v0.2.md` |
+| 24 | 2026-12-26 | Where warnings go | Only on Home; on every page | One button at the top of every page | A failed save matters wherever it happens | `Warnings.tsx` |
+| 25 | 2026-12-26 | Favourites after updating | All categories; none | None, with a hint on Home | The owner chooses them | `backup.ts` |
+| 26 | 2026-12-26 | Age of a view's feeds | Newest load; oldest load | Oldest load among its channels, without failed ones | Never says a stale channel is fresh | `feed.ts` |
+| 27 | 2026-12-26 | Likes | Leave out; `starRating` count in the feed | The feed's count | It is the only source without an API key. YouTube calls it a number of ratings | `feedParser.ts` |
+| 28 | 2026-12-26 | Colours | Free choice; nine fixed ones | Nine fixed ones | Each is checked for readable white text | `model.ts`, `style.css` |
