@@ -58,4 +58,20 @@ jobs:
         working-directory: src-tauri
 
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, bundles: nsis }
+          - { name: Linux, os: ubuntu-22.04, bundles: "deb,appimage" }
     uses: ./.github/workflows/build.yml
+    with:
+      name: ${{ matrix.name }}
+      os: ${{ matrix.os }}
+      bundles: ${{ matrix.bundles }}
+
+  # Apart, because GitHub is often short of Macs. The release has its own macOS job.
+  build-macos:
+    if: github.workflow != 'Release'
+    uses: ./.github/workflows/build.yml
+    with: { name: macOS, os: macos-latest, bundles: dmg }

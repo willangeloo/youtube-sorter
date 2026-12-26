@@ -19,7 +19,7 @@ A small desktop app that sorts your YouTube channels into your own categories an
 
 ### Windows 10 or 11
 
-1. Open the [latest release](../../releases/latest) and download the file that ends in `-setup.exe`. If the browser says the file isn't commonly downloaded, choose **Keep** (in Edge: the **…** next to the file, **Keep**, then **Keep anyway**).
+1. Open the [latest release](../../releases/latest) and under **Assets** download the file that ends in `-setup.exe`. If the browser says the file isn't commonly downloaded, choose **Keep** (in Edge: the **…** next to the file, **Keep**, then **Keep anyway**).
 2. Open the file. Windows may show a blue box saying **"Windows protected your PC"**. This is because the app has no paid signature, not because something was found in it. Choose **More info**, then **Run anyway**.
 3. Follow the installer. It needs no administrator password.
 4. Open **YouTube Sorter** from the Start menu.
@@ -127,7 +127,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 The interface tests need Chrome. Set `CHROME_PATH` if it is not in the usual place.
 
-**Release:** set the version in `package.json` and `src-tauri/Cargo.toml`, run `npm install` and `cargo check --manifest-path src-tauri/Cargo.toml` so both lockfiles follow, add it to `CHANGELOG.md`, commit, then push a tag such as `v1.0.0`. GitHub Actions builds the installers and publishes them.
+**Release:** set the version in `package.json` and `src-tauri/Cargo.toml`, run `npm install` and `cargo check --manifest-path src-tauri/Cargo.toml` so both lockfiles follow, add it to `CHANGELOG.md`, commit, then push a tag such as `v1.0.0`, or create a release with that tag on the GitHub page. GitHub Actions builds the installers and attaches them to the release, which takes about 10 minutes, or longer when GitHub is busy. If any are missing, open **Actions → Release → Run workflow**.
 
 More: [architecture](docs/ARCHITECTURE.md) · [measuring speed and memory](docs/MEASURING.md) · [decisions](docs/DECISIONS.md) · [test plan](docs/TEST_PLAN.md)
 

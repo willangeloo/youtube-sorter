@@ -52,6 +52,10 @@ test('N7 keyboard only: add, categorise, open and mark watched', async ({ page }
 test('N7 keyboard only: rename, reorder, delete, settings, backup and files', async ({ page }) => {
   const seed = sample();
   seed.data.categories.push({ id: 'c-chill', name: 'Chill' });
+  // Listen from the start: Chrome needs a moment before it reports file windows, and a key press can win that race.
+  const seen: string[] = [];
+  page.on('download', () => seen.push('download'));
+  page.on('filechooser', () => seen.push('filechooser'));
   await openApp(page, seed);
   await press(page, button(nav(page), t.nav.categories), 'Enter');
   const up = button(page, `${t.categories.moveUp}: Chill`);
@@ -77,13 +81,11 @@ test('N7 keyboard only: rename, reorder, delete, settings, backup and files', as
   await press(page, button(nav(page), t.nav.settings), 'Enter');
   await press(page, checkbox(page, t.settings.showShorts), 'Space');
   await press(page, checkbox(page, t.settings.markWatchedOnOpen), 'Space');
-  for (const [name, ready] of [[t.settings.exportBackup, 'download'], [t.settings.importBackup, 'filechooser']] as const) {
-    const target = ready === 'download' ? button(page, name) : page.getByLabel(name);
-    await target.focus();
-    const event = ready === 'download' ? page.waitForEvent('download') : page.waitForEvent('filechooser');
-    await page.keyboard.press('Enter');
-    await event;
-  }
+  await press(page, button(page, t.settings.exportBackup), 'Enter');
+  await expect.poll(() => seen).toEqual(['download']);
+  await page.getByLabel(t.settings.importBackup).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => seen).toEqual(['download', 'filechooser']);
 });
 
 test('N7 keyboard focus stays near a video that leaves the list', async ({ page }) => {

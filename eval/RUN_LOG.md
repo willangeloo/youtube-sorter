@@ -7,7 +7,7 @@
 
 ## Next step
 
-Done. For the owner: review and merge the pull request, push the tag `v1.0.0`, then the checks in `docs/MEASURING.md`.
+Merge the release fix, then run the Release workflow on `main` and check that v1.0.0 has a `-setup.exe`. After that, the checks in `docs/MEASURING.md`.
 
 ## Milestones
 
@@ -42,6 +42,8 @@ Done. For the owner: review and merge the pull request, push the tag `v1.0.0`, t
 | 17:32 | CI failure | Windows smoke test could not reach the app through WebView2's debugging port | WebView2 ignores that environment variable when the app sets its own browser arguments. Its own command line, printed in the next run, showed this. The test now uses the machine policy |
 | 17:38 | Flaky test | A focus test pressed Tab before the page had moved focus (failed once in CI) | The test waits for the focus first |
 | 17:43 | Wrong assumption | `aria-disabled` on Refresh looked disabled but still worked, so extra clicks asked YouTube again | `refresh()` joins the running one |
+| 2026-12-25 | Release failure, found by the owner | v1.0.0 had no installers. A flaky interface test (its file-window listener started too late) stopped the release run. Publishing would have failed next, because the owner had created the release on the GitHub page and the workflow tried to create it again. The macOS job could also hold everything back | Test listens from the start (120 of 120 repeats pass, 3 of 40 failed before). The workflow adds files to an existing release, can be run by hand, and publishes Windows without waiting for macOS |
+| 2026-12-26 | Blocked host | The session's network refuses the storage host that GitHub serves build artifacts from, so the installer could not be downloaded here and attached to v1.0.0 | After the merge, the Release workflow attaches it from inside GitHub |
 
 ## Unrequested changes
 
